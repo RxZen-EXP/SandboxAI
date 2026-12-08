@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#5FA8D3">
 <meta name="description" content="Ghibli God Sandbox — un bac à sable divin 2D en temps réel, dessiné à l'encre et à l'aquarelle.">
 <title>Ghibli God Sandbox</title>
@@ -43,7 +43,7 @@ body{position:fixed;inset:0}
   border:2.5px solid var(--ink);border-radius:18px;box-shadow:var(--shadow);
   -webkit-backdrop-filter:blur(9px) saturate(1.05);backdrop-filter:blur(9px) saturate(1.05);
 }
-button{font-family:var(--ui-font);color:var(--ink)}
+button{font-family:var(--ui-font);color:var(--ink);touch-action:manipulation}
 
 /* ---------- Top bar ---------- */
 .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
@@ -222,20 +222,28 @@ button{font-family:var(--ui-font);color:var(--ink)}
   .icon-btn span{display:none}
   .icon-btn svg{width:17px;height:17px}
   .topbar{gap:6px}
-  .top-actions{gap:5px}
+  .top-actions{gap:6px;width:100%;justify-content:space-between}
+  .top-actions .icon-btn{flex:1 1 0;min-width:0;min-height:44px;justify-content:center;padding:9px 4px;border-radius:12px}
+  .palette-pop{top:max(120px,calc(env(safe-area-inset-top) + 112px));width:min(300px,calc(100vw - 24px))}
+  .pal-opt{min-height:44px}
   .presets{padding-bottom:3px}
-  .preset{padding:6px 10px;font-size:11.5px}
-  .send{padding:11px 13px;font-size:0;gap:0}
+  .preset{padding:8px 11px;font-size:11.5px;min-height:36px}
+  .send{padding:11px 13px;font-size:0;gap:0;min-width:52px;min-height:46px}
   .send svg{width:18px;height:18px}
-  .hint{font-size:9.5px}
-  .voice{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 158px);max-width:92vw}
-  .mods{top:max(98px,calc(env(safe-area-inset-top) + 92px))}
-  .toasts{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 206px)}
+  .hint{font-size:10.5px;line-height:1.3}
+  .voice{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 176px);max-width:92vw}
+  .invoking{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 176px);max-width:92vw}
+  .mods{top:max(122px,calc(env(safe-area-inset-top) + 114px))}
+  .toasts{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 246px)}
+  .btn{min-height:40px}
+  .field input,.field select{font-size:16px}
   .grid2{grid-template-columns:1fr}
 }
 @media (max-width:420px){
+  .brand{min-width:0;max-width:100%}
   .brand p{display:none}
   .wordmark-long{display:none}
+  .cmdbar{padding-left:11px;gap:6px}
 }
 @media (prefers-reduced-motion:reduce){
   .orb{animation:none}
@@ -259,7 +267,7 @@ button{font-family:var(--ui-font);color:var(--ink)}
         </svg>
       </span>
       <div class="brand-text">
-        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.0.1</span></span></h1>
+        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.0.2</span></span></h1>
         <p><span id="paletteLabel">Prairie du Vent</span> · <span id="countLabel">0 créature</span></p>
       </div>
     </div>
@@ -403,7 +411,7 @@ button{font-family:var(--ui-font);color:var(--ink)}
 /* ============================================================
    0. VERSION, INSTANTANÉ DE LA SOURCE (auto-update GitHub)
    ============================================================ */
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.0.2';
 const SOURCE_SNAPSHOT = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 
 const TAU = Math.PI * 2;
