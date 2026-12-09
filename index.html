@@ -31,7 +31,8 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#BEE9E8;
   font-family:var(--ui-font);color:var(--ink);overscroll-behavior:none}
-body{position:fixed;inset:0}
+body{position:fixed;inset:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
 #stage{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none;z-index:0}
 .grain{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.075;mix-blend-mode:multiply;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E")}
@@ -246,6 +247,7 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
   .icon-btn{padding:8px 9px}
   .icon-btn span{display:none}
   .icon-btn svg{width:17px;height:17px}
+  .icon-btn.small{min-width:40px;min-height:40px;justify-content:center;padding:8px}
   .topbar{gap:6px}
   .top-actions{gap:6px;width:100%;justify-content:space-between}
   .top-actions .icon-btn{flex:1 1 0;min-width:0;min-height:44px;justify-content:center;padding:9px 4px;border-radius:12px}
@@ -297,7 +299,7 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
         </svg>
       </span>
       <div class="brand-text">
-        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.2.1</span></span></h1>
+        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.2.2</span></span></h1>
         <p><span id="paletteLabel">Prairie du Vent</span> · <span id="countLabel">0 créature</span></p>
       </div>
     </div>
@@ -412,7 +414,7 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
 /* ============================================================
    0. VERSION, INSTANTANÉ DE LA SOURCE (auto-update GitHub)
    ============================================================ */
-const APP_VERSION = '1.2.1';
+const APP_VERSION = '1.2.2';
 
 const TAU = Math.PI * 2;
 const $  = (s, r = document) => r.querySelector(s);
@@ -2170,7 +2172,8 @@ function bubbleMetrics(c, e) {
   const bh = lines.length * 15 + 16;
   const topOfEntity = e.y + (e.top != null ? e.top : -e.h * 0.5) * (e.scale || 1) - 10;
   const bx = clamp(e.x - bw / 2, 8, Math.max(8, W - bw - 8));
-  const by = Math.max(8, topOfEntity - bh - 12);
+  const minTop = W < 720 ? 118 : 58;
+  const by = Math.max(minTop, topOfEntity - bh - 12);
   c.restore();
   return { bx: bx, by: by, bw: bw, bh: bh, lines: lines };
 }
@@ -3104,6 +3107,7 @@ function setPointerFromEvent(ev) {
 
 canvas.addEventListener('pointerdown', ev => {
   ev.preventDefault();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   setPointerFromEvent(ev);
   if (pointer.down) return;
   pointer.down = true;
@@ -3832,7 +3836,10 @@ function localTarget(n) {
     if (e.name && n.indexOf(normFR(e.name)) >= 0) return e.name;
   }
   for (const e of entities) {
-    const w = normFR(e.name).split(/\s+/).filter(x => x.length > 3);
+    if (e.alias && n.indexOf(normFR(e.alias)) >= 0) return e.name;
+  }
+  for (const e of entities) {
+    const w = normFR(e.name + ' ' + (e.alias || '')).split(/\s+/).filter(x => x.length > 3);
     if (w.some(x => n.indexOf(x) >= 0)) return e.name;
   }
   return '';
@@ -3866,6 +3873,8 @@ function composeGodLocal(n, prompt) {
     let ok = false;
     if (/\blune\b/.test(n) && /(remplac|remplace|met|mets|mettre|transforme|change|devien|apparait|fais)/.test(n)) { a.body = 'moon'; ok = true; }
     if (/\bsoleil\b/.test(n) && !/\blune\b/.test(n) && /(remplac|remplace|remets|met|mets|mettre|transforme|change|revien|ramene|fais)/.test(n)) { a.body = 'sun'; ok = true; }
+    if (/\b(soleil|lune)\b/.test(n) && /(supprime|supprimer|enleve|enlever|retire|retirer|cache|cacher|efface|effacer|detruis|detruire)/.test(n)) { a.body = 'none'; ok = true; }
+    if (/\bciel\b/.test(n) && /(supprime|supprimer|enleve|enlever|efface|effacer|vide)/.test(n)) { a.mode = 'void'; a.stars = 1; ok = true; }
     if (/\bnuit\b|nocturne|minuit/.test(n)) { a.mode = 'night'; a.stars = 1; ok = true; }
     else if (/crepuscule|coucher du soleil|coucher de soleil/.test(n)) { a.mode = 'dusk'; ok = true; }
     else if (/\baube\b|lever du soleil/.test(n)) { a.mode = 'dawn'; ok = true; }
@@ -3895,6 +3904,7 @@ function composeGodLocal(n, prompt) {
     else if (/feuilles/.test(n)) wk = 'leaves';
     else if (/lucioles/.test(n)) wk = 'fireflies';
     else if (/braises?|cendres/.test(n)) wk = 'embers';
+    else if (/(mets?|met|allume|fais) (le |du |un )?feu\b|en feu|incendie|flammes?/.test(n)) wk = 'embers';
     else if (/orage|tempete/.test(n)) wk = 'storm';
     if (wk) acts.push({ type: 'weather', weather: wk, intensity: /forte?|grosse?|enorme|tempete/.test(n) ? 1.7 : 1 });
   }
@@ -3946,6 +3956,12 @@ function composeGodLocal(n, prompt) {
   bhv.forEach(k => acts.push({ type: 'behavior', target: tgt || 'all', behavior: k, speed: 1.8 }));
 
   /* 6. transformations */
+  if (/\b(vole|voler|volent|envole|envole[nt]?|flotte[nt]?|flotter|hover)\b/.test(n)) {
+    acts.push({ type: 'modify', target: tgt || 'all', fly: true });
+  }
+  if (/(atterri|atterrir|retombe[nt]?|au sol|pose[nt]? toi)/.test(n)) {
+    acts.push({ type: 'modify', target: tgt || 'all', fly: false });
+  }
   if (/(grandis|grandissent|grossi|agrandi|plus grands?|geants?|enormes?)/.test(n) && !/(soleil|lune|ciel|eclair|meteore|explosion)/.test(n)) {
     acts.push({ type: 'modify', target: tgt || 'all', scale: 1.7 });
   }
@@ -4073,6 +4089,13 @@ function composeLocal(prompt) {
     plan.entities.push(bpHybrid(extractName(prompt), hashStr(n)));
   }
 
+  /* compte exact pour les créatures : « trois chats » en crée trois */
+  const spawnCount = countIn(n, 1);
+  if (plan.entities.length === 1 && spawnCount > 1) {
+    const base = plan.entities[0];
+    for (let i = 1; i < Math.min(12, spawnCount); i++) plan.entities.push(JSON.parse(JSON.stringify(base)));
+  }
+
   /* si une commande d'effet contient aussi une créature connue, on la garde */
   if (!plan.narration) plan.narration = pick(NARR_SPAWN);
   plan.intent = plan.entities.length && (plan.effects.length || Object.keys(plan.worldModifiers).length) ? 'combo' : (plan.entities.length ? 'spawn' : plan.intent);
@@ -4144,7 +4167,7 @@ SYSTEM_PROMPT = [
   '{"type":"clear"} : vide toute la scène.',
   '{"type":"ability","target":"all|<nom exact>","ability":"fire|ice|lightning|heal|shield|laser|meteor","power":1-10} : donne un pouvoir à des entités DÉJÀ présentes.',
   '{"type":"behavior","target":"all|<nom exact>","behavior":"follow|orbit|dance|jump_loop|spin|patrol|chase|flee|teleport|pulse|zigzag","speed":0.5-6} : programme un comportement spécial.',
-  '{"type":"modify","target":"all|<nom exact>","name":"nouveau nom","scale":0.3-2.2,"speed":0-300,"color":"#hex","freeze":secondes,"flip":true}',
+  '{"type":"modify","target":"all|<nom exact>","name":"nouveau nom","scale":0.3-2.2,"speed":0-300,"color":"#hex","freeze":secondes,"flip":true,"fly":true}',
   '{"type":"say","target":"all|<nom exact>","text":"..."}',
   '{"type":"sky","mode":"day|dawn|dusk|night|storm|void","body":"sun|moon|none","face":"smile|star_eyes|wink|angry|sleepy|none","mouth":"smile|grin|flat|none","stars":0-1,"scale":0.5-2.6,"color":"#hex","x":0.05-0.95,"y":0.05-0.85}',
   '{"type":"weather","weather":"clear|rain|snow|storm|petals|fog|leaves|fireflies|embers","intensity":0.2-2}',
@@ -4263,6 +4286,7 @@ function sanitizeAction(raw) {
     if (raw.speed != null) o.speed = clamp(num(raw.speed, 40), 0, 320);
     if (color) o.color = color;
     if (raw.freeze != null) o.freeze = clamp(num(raw.freeze, 3), 0.5, 20);
+    if (raw.fly != null) o.fly = !!raw.fly;
     if (raw.flip === true) o.flip = true;
     return o;
   }
@@ -4552,7 +4576,7 @@ function namedEntities(target) {
   if (!t || /^(all|tous|toutes|tout|monde|scene|entites|ils|elles)$/.test(t)) return entities.slice();
   if (/random|hasard|aleatoire/.test(t)) return entities.length ? [pick(entities)] : [];
   if (/^(last|dernier|derniere|recent|recente)$/.test(t) && entities.length) return [entities[entities.length - 1]];
-  const exact = entities.filter(e => t.indexOf(normFR(e.name)) >= 0);
+  const exact = entities.filter(e => t.indexOf(normFR(e.name)) >= 0 || (e.alias && t.indexOf(normFR(e.alias)) >= 0));
   if (exact.length) return exact;
   const words = t.split(/\s+/).filter(w => w.length > 2);
   return entities.filter(e => words.some(w => normFR(e.name).indexOf(w) >= 0));
@@ -4600,7 +4624,11 @@ function runAction(a) {
   if (a.type === 'behavior') { namedEntities(a.target).forEach(e => setEntitySpecial(e, a.behavior, a.speed)); return null; }
   if (a.type === 'modify') {
     namedEntities(a.target).forEach(e => {
-      if (a.name) e.name = a.name;
+      if (a.name) { if (!e.alias) e.alias = e.name; e.name = a.name; }
+      if (a.fly != null) {
+        e.fly = !!a.fly;
+        if (e.fly) { e.baseY = Math.min(e.y, groundY - 130); e.vy = 0; e.grounded = false; }
+      }
       if (a.scale != null) e.scale = a.scale;
       if (a.speed != null) e.speed = a.speed;
       if (a.color) {
@@ -4666,6 +4694,10 @@ function actionLabel(plan) {
     if (a.type === 'behavior') return 'Comportement : ' + a.behavior;
     if (a.type === 'environment') return 'Lois du monde';
     if (a.type === 'palette') return 'Environnement';
+    if (a.type === 'modify') return a.name ? 'Renommé : ' + a.name : a.fly ? 'Vol' : a.freeze ? 'Gel' : a.color ? 'Nouvelle couleur' : 'Transformation';
+    if (a.type === 'duplicate') return 'Duplication';
+    if (a.type === 'move') return 'Déplacement';
+    if (a.type === 'say') return 'Parole divine';
     return 'Décret divin';
   }
   if (plan.effects && plan.effects.length) return 'Phénomène divin';
@@ -4693,7 +4725,7 @@ function applyPlan(plan, meta) {
     }
   }
 
-  const list = Array.isArray(plan.entities) ? plan.entities.filter(Boolean).slice(0, 3) : [];
+  const list = Array.isArray(plan.entities) ? plan.entities.filter(Boolean).slice(0, 12) : [];
   list.forEach((def, i) => {
     let x;
     if (list.length === 1) {
@@ -4735,7 +4767,7 @@ function applyPlan(plan, meta) {
 
   addJournalEntry({
     prompt: meta.prompt || '',
-    name: created.length ? created.map(e => e.name).join(' + ') : actionLabel(plan),
+    name: created.length ? (created.length > 3 ? created[0].name + ' ×' + created.length : created.map(e => e.name).join(' + ')) : actionLabel(plan),
     kind: plan.intent || 'spawn',
     source: meta.source || (plan.meta && plan.meta.source) || 'local',
     plan: plan,
@@ -4843,6 +4875,8 @@ function setInvoking(on, text) {
   const el = $('#invoking');
   if (!el) return;
   if (on) {
+    const v = $('#voice');
+    if (v) v.hidden = true;
     el.hidden = false;
     const t = $('#invokingText');
     if (t && text) t.textContent = text;
@@ -4856,6 +4890,8 @@ function showVoice(text) {
   const p = $('#voiceText');
   if (!el || !p) return;
   p.textContent = text;
+  const inv = $('#invoking');
+  if (inv) inv.hidden = true;
   el.hidden = false;
   el.style.animation = 'none';
   void el.offsetWidth;
@@ -5390,8 +5426,10 @@ function clearScene() {
   bolts.length = 0;
   sim.gravityTimer = 0; sim.windTimer = 0; sim.timeTimer = 0;
   sim.flash = 0; sim.shake = 0;
+  setSky({ reset: true });
+  setWeather('clear', 1);
   spawnAmbience();
-  toast('La scène est balayée. Trois habitants reviennent.', 'ok');
+  toast('La scène est balayée. Deux habitants reviennent.', 'ok');
 }
 
 function wireUI() {
@@ -5454,7 +5492,7 @@ function wireUI() {
   $$('#presets .preset').forEach(p => p.addEventListener('click', () => {
     const cmd = p.dataset.cmd;
     if (!cmd) return;
-    if (input) input.value = cmd;
+    if (input) input.value = '';
     runCommand(cmd);
   }));
 
