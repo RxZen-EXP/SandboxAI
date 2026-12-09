@@ -299,7 +299,7 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
         </svg>
       </span>
       <div class="brand-text">
-        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.2.2</span></span></h1>
+        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.2.3</span></span></h1>
         <p><span id="paletteLabel">Prairie du Vent</span> · <span id="countLabel">0 créature</span></p>
       </div>
     </div>
@@ -414,7 +414,7 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
 /* ============================================================
    0. VERSION, INSTANTANÉ DE LA SOURCE (auto-update GitHub)
    ============================================================ */
-const APP_VERSION = '1.2.2';
+const APP_VERSION = '1.2.3';
 
 const TAU = Math.PI * 2;
 const $  = (s, r = document) => r.querySelector(s);
@@ -2021,6 +2021,7 @@ function drawWing(c, L, e) {
   c.quadraticCurveTo(x + w * 0.2, y + h * 0.2, x - w * 0.4, y + h * 0.3);
   c.closePath();
   c.fillStyle = L.fill || '#7FB3C8'; c.fill();
+  c.lineWidth = 2.2; c.strokeStyle = P.ink; c.stroke();
   c.save(); c.clip();
   c.fillStyle = L.shade || shadeOf(L.fill || '#7FB3C8', 0.3);
   c.beginPath();
@@ -2030,7 +2031,6 @@ function drawWing(c, L, e) {
   c.lineTo(x + w * 0.1, y + h);
   c.closePath(); c.fill();
   c.restore();
-  c.lineWidth = 2.2; c.strokeStyle = P.ink; c.stroke();
   c.strokeStyle = alphaOf(P.ink, 0.4);
   c.lineWidth = 1.4;
   for (let i = 1; i <= 3; i++) {
