@@ -299,7 +299,7 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
         </svg>
       </span>
       <div class="brand-text">
-        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.5.0</span></span></h1>
+        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.5.1</span></span></h1>
         <p><span id="paletteLabel">Prairie du Vent</span> · <span id="countLabel">0 créature</span></p>
       </div>
     </div>
@@ -414,7 +414,7 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
 /* ============================================================
    0. VERSION, INSTANTANÉ DE LA SOURCE (auto-update GitHub)
    ============================================================ */
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.5.1';
 
 const TAU = Math.PI * 2;
 const $  = (s, r = document) => r.querySelector(s);
@@ -4036,6 +4036,11 @@ function composeGodLocal(n, prompt) {
     else if (/bouclier|protege|protection|shield/.test(n)) ab = 'shield';
     else if (/laser|rayon/.test(n)) ab = 'laser';
     else if (/meteore|meteorite/.test(n)) ab = 'meteor';
+    else if (/acide|corrosif|venin|poison/.test(n)) ab = 'acid';
+    else if (/terre|roche|seisme|tremblement/.test(n)) ab = 'earth';
+    else if (/vent|bourrasque|rafale/.test(n)) ab = 'wind';
+    else if (/gravite|attire|aspire/.test(n)) ab = 'gravity';
+    else if (/charme|sedui|amour|amoureux/.test(n)) ab = 'charm';
     if (!ab && /(capacite|pouvoir)/.test(n)) ab = pick(ABILITY_KINDS);
     if (ab) acts.push({ type: 'ability', target: tgt || 'all', ability: ab, power: /puissant|enorme|surpuissant|max/.test(n) ? 9 : 6 });
   }
