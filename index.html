@@ -299,7 +299,7 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
         </svg>
       </span>
       <div class="brand-text">
-        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.4.0</span></span></h1>
+        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.5.0</span></span></h1>
         <p><span id="paletteLabel">Prairie du Vent</span> · <span id="countLabel">0 créature</span></p>
       </div>
     </div>
@@ -414,7 +414,7 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
 /* ============================================================
    0. VERSION, INSTANTANÉ DE LA SOURCE (auto-update GitHub)
    ============================================================ */
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.5.0';
 
 const TAU = Math.PI * 2;
 const $  = (s, r = document) => r.querySelector(s);
@@ -2455,7 +2455,7 @@ function removeAllEntities() {
 }
 
 /* ---------- capacités & comportements spéciaux ---------- */
-const ABILITY_KINDS = ['fire', 'ice', 'lightning', 'heal', 'shield', 'laser', 'meteor'];
+const ABILITY_KINDS = ['fire', 'ice', 'lightning', 'heal', 'shield', 'laser', 'meteor', 'acid', 'earth', 'wind', 'gravity', 'charm'];
 const SPECIAL_KINDS = ['follow', 'orbit', 'dance', 'jump_loop', 'spin', 'patrol', 'chase', 'flee', 'teleport', 'pulse', 'zigzag'];
 
 function setEntityAbility(e, kind, power) {
@@ -2509,6 +2509,29 @@ function castAbility(e) {
     e.shieldT = 4.5;
     e.aura = 1;
     addRing(e.x, e.y + e.bottom * 0.4 * e.scale, '#3DCCC7', Math.max(70, e.w * 0.9), 0.55);
+  } else if (k === 'acid') {
+    spawnExplosion(tx, ty, pw * 0.5, '#7BD44A');
+    for (let i = 0; i < 20; i++) spawnParticle({ type: 'sparkle', x: tx + rnd(36, -36), y: ty + rnd(30, -40), vx: rnd(80, -80), vy: rnd(30, -120), life: rnd(1.2, 0.4), r: rnd(3.8, 1.4), color: i % 2 ? '#7BD44A' : '#B6F06A' });
+  } else if (k === 'earth') {
+    spawnShockwave(tx, groundY - 6, pw * 0.7, '#A46B43');
+    dustBurst(tx, groundY - 4, 14, '#C9A46B');
+    sim.shake = Math.max(sim.shake, 6);
+  } else if (k === 'wind') {
+    spawnWindTempest(18, 8, tx);
+    dustBurst(tx, groundY - 4, 10, '#DCEBEE');
+  } else if (k === 'gravity') {
+    addRing(e.x, e.y + e.bottom * 0.3 * e.scale, '#9B6BD6', Math.max(90, e.w), 0.8);
+    for (const o of entities) {
+      if (o === e) continue;
+      const dx = e.x - o.x;
+      if (Math.abs(dx) > 340) continue;
+      o.vx = (o.vx || 0) + Math.sign(dx) * 260;
+      o.vy = Math.min(o.vy || 0, -120);
+      o.grounded = false;
+    }
+  } else if (k === 'charm') {
+    if (target) setEntitySpecial(target, 'follow', 2.2);
+    for (let i = 0; i < 16; i++) spawnParticle({ type: 'sparkle', x: tx + rnd(30, -30), y: ty + rnd(30, -30), vx: rnd(40, -40), vy: rnd(-10, -90), life: rnd(1.2, 0.5), r: rnd(4, 1.6), color: i % 2 ? '#F2A9A0' : '#FFF8EB' });
   }
 }
 
@@ -4076,6 +4099,9 @@ function composeGodLocal(n, prompt) {
     if (wantBoom) acts.push({ type: 'effect', effect: 'explosion', count: c, target: targeted ? tgt : 'random', power: 8, color: '#D9622B' });
   }
   if (wantWind) acts.push({ type: 'environment', wind: /\bgauche\b|ouest/.test(n) ? -15 : 16, duration: 9 });
+  if (/tremblement|seisme|earthquake/.test(n)) acts.push({ type: 'effect', effect: 'earthquake', count: 1, target: 'center', power: 8, color: '#A46B43' });
+  if (/tornade|tornado/.test(n)) acts.push({ type: 'effect', effect: 'tornado', count: 1, target: 'center', power: 8, color: '#DCEBEE' });
+  if (/trou noir|black hole|singularite/.test(n)) acts.push({ type: 'effect', effect: 'black_hole', count: 1, target: 'center', power: 9, color: '#1C1030' });
 
   if (!acts.length) return null;
   return {
@@ -4258,10 +4284,10 @@ SYSTEM_PROMPT = [
   'Une action = un ordre, exécuté dans l ordre du tableau. Tu peux en mettre jusqu à 12.',
   'Actions disponibles :',
   '{"type":"spawn","entity":{...},"count":1-8} : nouvelles créatures ; count = nombre de copies identiques.',
-  '{"type":"effect","effect":"lightning_bolt|shockwave|wind_tempest|meteor_drop|sparkle_rain|explosion","count":1-12,"target":"center|random|entities|all|<nom exact>","power":1-10,"color":"#hex"}',
+  '{"type":"effect","effect":"lightning_bolt|shockwave|wind_tempest|meteor_drop|sparkle_rain|explosion|earthquake|acid_rain|tornado|black_hole","count":1-12,"target":"center|random|entities|all|<nom exact>","power":1-10,"color":"#hex"}',
   '{"type":"kill","target":"all|<nom exact>"} : détruit les entités demandées.',
   '{"type":"clear"} : vide toute la scène.',
-  '{"type":"ability","target":"all|<nom exact>","ability":"fire|ice|lightning|heal|shield|laser|meteor","power":1-10} : donne un pouvoir à des entités DÉJÀ présentes.',
+  '{"type":"ability","target":"all|<nom exact>","ability":"fire|ice|lightning|heal|shield|laser|meteor|acid|earth|wind|gravity|charm","power":1-10} : donne un pouvoir à des entités DÉJÀ présentes.',
   '{"type":"behavior","target":"all|<nom exact>","behavior":"follow|orbit|dance|jump_loop|spin|patrol|chase|flee|teleport|pulse|zigzag","speed":0.5-6} : programme un comportement spécial.',
   '{"type":"modify","target":"all|<nom exact>","name":"nouveau nom","scale":0.3-2.2,"speed":0-300,"color":"#hex","freeze":secondes,"flip":true,"fly":true}',
   '{"type":"say","target":"all|<nom exact>","text":"..."}',
@@ -4366,7 +4392,7 @@ function sanitizeAction(raw) {
   const target = typeof raw.target === 'string' ? raw.target.slice(0, 40) : 'all';
   if (type === 'spawn') return { type: 'spawn', entity: sanitizeEntity(raw.entity || raw), count: clamp(Math.round(num(raw.count, 1)), 1, 8) };
   if (type === 'effect') {
-    const kinds = ['lightning_bolt', 'shockwave', 'wind_tempest', 'meteor_drop', 'sparkle_rain', 'explosion'];
+    const kinds = ['lightning_bolt', 'shockwave', 'wind_tempest', 'meteor_drop', 'sparkle_rain', 'explosion', 'earthquake', 'acid_rain', 'tornado', 'black_hole'];
     const k = String(raw.effect || raw.effectType || '');
     return { type: 'effect', effect: kinds.indexOf(k) >= 0 ? k : 'lightning_bolt', count: clamp(Math.round(num(raw.count, 1)), 1, 12), target: target, power: clamp(num(raw.power, 7), 1, 10), color: color || '#FFF8D0' };
   }
@@ -4726,6 +4752,27 @@ function triggerEffect(ef) {
   else if (type === 'wind_tempest') spawnWindTempest(ef.target === 'random' ? (Math.random() < 0.5 ? -15 : 15) : 15, 9, x);
   else if (type === 'meteor_drop') spawnMeteor(x, power);
   else if (type === 'sparkle_rain') spawnSparkleRain(20 + power * 6);
+  else if (type === 'earthquake') {
+    sim.shake = Math.max(sim.shake, 9);
+    for (let i = 0; i < 5; i++) dustBurst(rnd(W * 0.9, W * 0.1), groundY - 4, 8, '#C9A46B');
+    addRing(x, groundY - 10, '#A46B43', 220, 1.1);
+  } else if (type === 'acid_rain') {
+    setWeather('rain', 1.6, '#7BD44A');
+    for (let i = 0; i < 18; i++) spawnParticle({ type: 'sparkle', x: rnd(W, 0), y: rnd(H * 0.5, 0), vx: 0, vy: rnd(120, 40), life: rnd(1.4, 0.6), r: rnd(3, 1.2), color: '#7BD44A' });
+  } else if (type === 'tornado') {
+    spawnWindTempest(22, 10, x);
+    dustBurst(x, groundY - 4, 16, '#DCEBEE');
+  } else if (type === 'black_hole') {
+    addRing(x, groundY - 90, '#1C1030', 180, 1.2);
+    for (const o of entities) {
+      const dx = x - o.x;
+      if (Math.abs(dx) > 420) continue;
+      o.vx = (o.vx || 0) + Math.sign(dx) * 320;
+      o.vy = Math.min(o.vy || 0, -160);
+      o.grounded = false;
+    }
+    for (let i = 0; i < 24; i++) spawnParticle({ type: 'sparkle', x: x + rnd(90, -90), y: groundY - 90 + rnd(70, -70), vx: rnd(60, -60), vy: rnd(60, -60), life: rnd(1.2, 0.4), r: rnd(3.4, 1.2), color: i % 2 ? '#9B6BD6' : '#FFF8EB' });
+  }
 }
 
 function applyWorldModifiers(wm) {
@@ -5437,17 +5484,17 @@ function refreshKeyUI() {
 }
 
 function isChatModel(id) {
-  return !/embed|embedding|whisper|tts|dall-e|moderation|audio|realtime|image|vision|transcribe|rerank|guard|safety|ocr|video|music|search-preview/i.test(id);
+  return !/embed|embedding|whisper|tts|dall-e|moderation|audio|realtime|image|transcribe|rerank|guard|safety|ocr|video|music|speech|sora|veo|imagen|aqa|bge|clip|stable-diffusion|search-preview|computer-use/i.test(id);
 }
 
 const MODEL_PRESETS = {
-  gemini: ['gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-1.5-flash'],
-  openai: ['gpt-4o-mini', 'gpt-4o', 'gpt-4.1-mini', 'gpt-4.1'],
-  groq: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'openai/gpt-oss-20b'],
-  openrouter: ['google/gemini-2.0-flash-001', 'openai/gpt-4o-mini', 'meta-llama/llama-3.3-70b-instruct', 'anthropic/claude-3.5-sonnet'],
-  mistral: ['mistral-small-latest', 'mistral-large-latest', 'open-mistral-nemo'],
+  gemini: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-1.5-flash-8b', 'gemma-3-27b-it', 'gemma-3-12b-it', 'gemma-3-4b-it', 'gemma-3n-e4b-it', 'learnlm-2.0-flash-experimental'],
+  openai: ['gpt-5', 'gpt-5-mini', 'gpt-5-nano', 'gpt-4.1', 'gpt-4.1-mini', 'gpt-4.1-nano', 'gpt-4o', 'gpt-4o-mini', 'o3', 'o3-mini', 'o4-mini', 'o1', 'o1-mini', 'gpt-4-turbo', 'gpt-3.5-turbo', 'chatgpt-4o-latest'],
+  groq: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'llama-3.1-70b-versatile', 'llama3-70b-8192', 'llama3-8b-8192', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'qwen/qwen3-32b', 'moonshotai/kimi-k2-instruct', 'deepseek-r1-distill-llama-70b', 'gemma2-9b-it', 'mixtral-8x7b-32768'],
+  openrouter: ['google/gemini-2.5-flash', 'google/gemini-2.5-pro', 'openai/gpt-4o-mini', 'openai/gpt-4.1-mini', 'anthropic/claude-sonnet-4', 'anthropic/claude-3.7-sonnet', 'meta-llama/llama-3.3-70b-instruct', 'deepseek/deepseek-chat', 'deepseek/deepseek-r1', 'qwen/qwen3-235b-a22b', 'mistralai/mistral-small-3.2-24b-instruct', 'x-ai/grok-3-mini', 'moonshotai/kimi-k2', 'z-ai/glm-4.5'],
+  mistral: ['mistral-small-latest', 'mistral-medium-latest', 'mistral-large-latest', 'open-mistral-nemo', 'open-mixtral-8x22b', 'ministral-8b-latest', 'ministral-3b-latest', 'codestral-latest', 'pixtral-large-latest'],
   deepseek: ['deepseek-chat', 'deepseek-reasoner'],
-  xai: ['grok-2-latest', 'grok-3-mini', 'grok-4']
+  xai: ['grok-4', 'grok-3', 'grok-3-mini', 'grok-2-latest', 'grok-2-vision-latest', 'grok-beta']
 };
 
 async function providerModels(pr, key) {
@@ -5467,7 +5514,7 @@ async function providerModels(pr, key) {
 
 async function probeModel(pr, key, model) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 10000);
+  const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
     if (pr.kind === 'gemini') {
       const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key), {
@@ -5576,27 +5623,30 @@ function wireKeyUI() {
     }
     let chat = ids.filter(isChatModel);
     if (!chat.length) chat = (MODEL_PRESETS[keyProvider] || []).slice();
-    chat = chat.slice(0, 16);
+    const presets = (MODEL_PRESETS[keyProvider] || []).filter(m => chat.indexOf(m) >= 0);
+    chat = [...new Set([...presets, ...chat])].slice(0, 160);
     if (!chat.length) {
       keyStatus('Aucun modèle à tester pour ce service.', true);
       test.disabled = false;
       return;
     }
     if (listErr) keyStatus('Liste indisponible (' + listErr + '). Test de ' + chat.length + ' modèles connus…');
+    else keyStatus(chat.length + ' modèles trouvés. Test en cours…');
     const ok = [];
     let done = 0;
     const queue = chat.slice();
+    const t0 = performance.now();
     const worker = async () => {
-      while (queue.length) {
+      while (queue.length && performance.now() - t0 < 150000) {
         const m = queue.shift();
         const good = await probeModel(pr, k, m);
         done++;
         if (good) ok.push(m);
-        fillModelSelect(ok, ok[0]);
+        if (good || done % 5 === 0) fillModelSelect(ok, ok[0]);
         keyStatus('Test ' + done + '/' + chat.length + ' · ' + (good ? '✓ ' : '✕ ') + m);
       }
     };
-    await Promise.all([worker(), worker(), worker(), worker()]);
+    await Promise.all(Array.from({ length: 10 }, worker));
     ok.sort((a, b) => chat.indexOf(a) - chat.indexOf(b));
     const cfg = loadAI();
     cfg.provider = keyProvider;
@@ -5611,7 +5661,7 @@ function wireKeyUI() {
     const mh = $('#apiModelHint');
     if (mh) mh.textContent = ok.length ? 'Modèle actif : ' + cfg.model : 'Aucun modèle validé.';
     if (ok.length) {
-      keyStatus(ok.length + ' modèle(s) répondent. Choisis-en un dans la liste.');
+      keyStatus(ok.length + ' modèle(s) répondent sur ' + done + ' testés. Choisis-en un dans la liste.');
       toast(ok.length + ' modèles disponibles', 'ok');
     } else if (pr.cors === false) {
       keyStatus('Ce service refuse les appels depuis un navigateur. Utilise Google AI, Groq ou OpenRouter.', true);
