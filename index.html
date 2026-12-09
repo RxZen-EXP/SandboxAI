@@ -92,8 +92,8 @@ button{font-family:var(--ui-font);color:var(--ink);touch-action:manipulation}
 @keyframes popIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
 
 /* ---------- Invocation badge ---------- */
-.invoking{position:absolute;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);
-  display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
+.invoking{position:absolute;top:calc(env(safe-area-inset-top) + 62px);left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:7px;padding:4px 11px;border-radius:999px;font-size:11px;
   border:2px solid var(--ink);background:rgba(255,248,235,.95);box-shadow:var(--shadow);
   font-size:12px;font-weight:800;pointer-events:none;white-space:nowrap}
 .invoking[hidden]{display:none}
@@ -104,13 +104,13 @@ button{font-family:var(--ui-font);color:var(--ink);touch-action:manipulation}
   50%{transform:scale(1.12);box-shadow:0 0 0 7px rgba(246,174,45,0)}}
 
 /* ---------- Divine voice ---------- */
-.voice{position:absolute;top:max(58px,calc(env(safe-area-inset-top) + 50px));left:50%;transform:translateX(-50%);
-  max-width:min(560px,88vw);padding:8px 14px 9px;display:flex;gap:9px;align-items:flex-start;
-  border-radius:16px;pointer-events:none;z-index:11;animation:voiceIn .4s cubic-bezier(.2,1.5,.4,1) both}
+.voice{position:absolute;top:calc(env(safe-area-inset-top) + 62px);left:50%;transform:translateX(-50%);
+  max-width:min(520px,90vw);padding:5px 11px 6px;display:flex;gap:7px;align-items:center;
+  border-radius:999px;pointer-events:none;z-index:11;animation:voiceIn .4s cubic-bezier(.2,1.5,.4,1) both}
 .voice[hidden]{display:none}
-.voice p{margin:0;font-family:var(--serif);font-style:italic;font-size:13.5px;line-height:1.32;color:#2C2533}
-.voice .seal{width:20px;height:20px;flex:0 0 auto;border-radius:50%;border:2px solid var(--ink);
-  background:radial-gradient(circle at 35% 30%,#FFFBE9,#F6AE2D 65%,#D9622B);margin-top:1px}
+.voice p{margin:0;font-family:var(--serif);font-style:italic;font-size:12px;line-height:1.3;color:#2C2533}
+.voice .seal{width:15px;height:15px;flex:0 0 auto;border-radius:50%;border:2px solid var(--ink);
+  background:radial-gradient(circle at 35% 30%,#FFFBE9,#F6AE2D 65%,#D9622B)}
 @keyframes voiceIn{from{opacity:0;transform:translate(-50%,-8px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 
 /* ---------- Dock ---------- */
@@ -198,19 +198,38 @@ button{font-family:var(--ui-font);color:var(--ink);touch-action:manipulation}
 .status.err{color:#B3322B}
 .status small{display:block;font-weight:600;color:var(--ink-soft);margin-top:2px}
 
-/* ---------- Toasts ---------- */
-.toasts{position:fixed;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 196px);z-index:70;
-  transform:translateX(-50%);display:flex;flex-direction:column;gap:7px;align-items:center;
-  pointer-events:none;width:max-content;max-width:92vw}
-.toast{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;border:2px solid var(--ink);
-  background:rgba(255,248,235,.97);box-shadow:var(--shadow);font-size:12px;font-weight:800;
-  animation:toastIn .3s cubic-bezier(.2,1.4,.4,1) both;max-width:92vw}
+/* ---------- Toasts (haut de l'écran, discrets) ---------- */
+.toasts{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 98px);z-index:70;
+  transform:translateX(-50%);display:flex;flex-direction:column;gap:5px;align-items:center;
+  pointer-events:none;width:max-content;max-width:min(92vw,520px)}
+.toast{display:flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;border:2px solid var(--ink);
+  background:rgba(255,248,235,.95);box-shadow:0 3px 0 rgba(22,19,28,.2);font-size:11.5px;font-weight:800;
+  animation:toastIn .3s cubic-bezier(.2,1.4,.4,1) both;max-width:min(92vw,520px)}
 .toast.out{animation:toastOut .3s ease forwards}
-.toast .dotc{width:9px;height:9px;border-radius:50%;background:var(--leaf);border:1.5px solid var(--ink);flex:0 0 auto}
+.toast .dotc{width:8px;height:8px;border-radius:50%;background:var(--leaf);border:1.5px solid var(--ink);flex:0 0 auto}
 .toast.warn .dotc{background:var(--gold)}
 .toast.bad .dotc{background:#D62828}
-@keyframes toastIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
-@keyframes toastOut{to{opacity:0;transform:translateY(-6px) scale(.97)}}
+@keyframes toastIn{from{opacity:0;transform:translateY(-8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-8px) scale(.97)}}
+
+/* ---------- Bandeau de mise à jour ---------- */
+.upd-banner{position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:95;
+  width:min(560px,calc(100vw - 16px));padding:calc(env(safe-area-inset-top) + 7px) 10px 7px;
+  display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;
+  border:2px solid var(--ink);border-top:0;border-radius:0 0 14px 14px;
+  background:linear-gradient(180deg,#FFE9B8,#F6AE2D);box-shadow:0 4px 14px rgba(22,19,28,.28);
+  font-size:12px;font-weight:800;pointer-events:auto}
+.upd-banner[hidden]{display:none}
+.upd-banner .upd-dot{width:9px;height:9px;border-radius:50%;background:#3B7A57;border:1.5px solid var(--ink);flex:0 0 auto}
+.upd-banner .btn{padding:4px 10px;font-size:11px;box-shadow:0 2px 0 rgba(22,19,28,.25)}
+
+/* ---------- Choix du service de clé ---------- */
+.prov-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.prov{display:flex;align-items:center;justify-content:center;padding:8px 6px;border:2px solid var(--ink);
+  border-radius:10px;background:rgba(255,255,255,.55);font-size:11.5px;font-weight:900;cursor:pointer;text-align:center}
+.prov:hover{background:#fff}
+.prov.on{background:#FFE9B8;box-shadow:0 2px 0 rgba(22,19,28,.3)}
+#keyStep[hidden]{display:none}
 
 /* ---------- Responsive ---------- */
 @media (max-width:720px){
@@ -231,10 +250,11 @@ button{font-family:var(--ui-font);color:var(--ink);touch-action:manipulation}
   .send{padding:11px 13px;font-size:0;gap:0;min-width:52px;min-height:46px}
   .send svg{width:18px;height:18px}
   .hint{font-size:10.5px;line-height:1.3}
-  .voice{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 176px);max-width:92vw}
-  .invoking{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 176px);max-width:92vw}
-  .mods{top:max(122px,calc(env(safe-area-inset-top) + 114px))}
-  .toasts{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 246px)}
+  .voice{top:calc(env(safe-area-inset-top) + 112px);max-width:calc(100vw - 20px)}
+  .invoking{top:calc(env(safe-area-inset-top) + 112px);max-width:92vw}
+  .mods{top:max(160px,calc(env(safe-area-inset-top) + 152px))}
+  .toasts{top:calc(env(safe-area-inset-top) + 148px)}
+  .upd-banner{font-size:11.5px;gap:6px}
   .btn{min-height:40px}
   .field input,.field select{font-size:16px}
   .grid2{grid-template-columns:1fr}
@@ -267,7 +287,7 @@ button{font-family:var(--ui-font);color:var(--ink);touch-action:manipulation}
         </svg>
       </span>
       <div class="brand-text">
-        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.0.2</span></span></h1>
+        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.1.0</span></span></h1>
         <p><span id="paletteLabel">Prairie du Vent</span> · <span id="countLabel">0 créature</span></p>
       </div>
     </div>
@@ -284,13 +304,9 @@ button{font-family:var(--ui-font);color:var(--ink);touch-action:manipulation}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 4 6 6-6.5 6.5-6-6L14 4Z"/><path d="M4 20c2-3 4-4.5 7-6"/></svg>
         <span>Nettoyer</span>
       </button>
-      <button class="icon-btn panel" id="btnApi" title="Config IA" aria-label="Configuration IA">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M4.2 7.5l2.6 1.5M17.2 15l2.6 1.5M4.2 16.5l2.6-1.5M17.2 9l2.6-1.5"/><circle cx="12" cy="12" r="4"/></svg>
-        <span>IA</span>
-      </button>
-      <button class="icon-btn panel" id="btnGh" title="Sauvegarde GitHub" aria-label="Sauvegarde GitHub">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4 1.5-4-2.5-6-3m12 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3-.3 6.2-1.5 6.2-6.8A5.3 5.3 0 0 0 18.9 5a4.9 4.9 0 0 0-.1-3.6s-1.2-.4-4 1.5a13 13 0 0 0-7 0C5 1 3.8 1.4 3.8 1.4A4.9 4.9 0 0 0 3.7 5 5.3 5.3 0 0 0 2.3 8.7c0 5.3 3.2 6.5 6.2 6.8a3.4 3.4 0 0 0-.9 2.6V22"/></svg>
-        <span>GitHub</span>
+      <button class="icon-btn panel" id="btnKey" title="Clé IA et modèles" aria-label="Clé IA et modèles">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="4"/><path d="m11 11 8 8"/><path d="m16.5 16.5 2-2"/><path d="m19 19 2-2"/></svg>
+        <span>Clé</span>
       </button>
     </nav>
   </header>
@@ -342,65 +358,40 @@ button{font-family:var(--ui-font);color:var(--ink);touch-action:manipulation}
   <button class="btn ghost full" id="btnJournalClear">Vider le journal</button>
 </aside>
 
-<div class="modal-wrap" id="apiModal">
-  <div class="modal panel" role="dialog" aria-modal="true" aria-labelledby="apiTitle">
+<div class="modal-wrap" id="keyModal">
+  <div class="modal panel" role="dialog" aria-modal="true" aria-labelledby="keyTitle">
     <div class="modal-head">
-      <h2 id="apiTitle">IA divine <span style="font-size:11px;opacity:.55">(optionnel)</span></h2>
-      <button class="icon-btn small panel" data-close="apiModal" aria-label="Fermer">✕</button>
+      <h2 id="keyTitle">Clé &amp; modèles</h2>
+      <button class="icon-btn small panel" data-close="keyModal" aria-label="Fermer">✕</button>
     </div>
-    <p class="note">Sans clé, le générateur local invente déjà tout. Avec une clé, l'IA compose des créatures inédites et des règles du monde sur mesure. La clé reste dans ce navigateur (localStorage) — elle n'est jamais écrite dans le fichier.</p>
-    <div class="field">
-      <label for="apiProvider">Fournisseur</label>
-      <select id="apiProvider">
-        <option value="gemini">Google Gemini</option>
-        <option value="groq">Groq (Llama)</option>
-        <option value="openrouter">OpenRouter</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="apiModel">Modèle</label>
-      <input id="apiModel" type="text" spellcheck="false" placeholder="gemini-2.0-flash">
-      <span class="sub" id="apiModelHint"></span>
-    </div>
-    <div class="field">
-      <label for="apiKey">Clé API</label>
-      <input id="apiKey" type="password" spellcheck="false" autocomplete="off" placeholder="Colle ta clé ici">
-      <span class="sub">Stockée localement. Aucune requête n'est faite sans ton envoi de commande.</span>
-    </div>
-    <div class="row">
-      <button class="btn primary" id="btnApiSave">Enregistrer</button>
-      <button class="btn" id="btnApiTest">Tester</button>
-      <button class="btn ghost" id="btnApiClear">Effacer</button>
+    <p class="note">Sans clé, le générateur local obéit déjà. Avec une clé, l'IA décode les ordres complexes et compose les créatures. La clé reste dans ce navigateur : elle n'est jamais écrite dans le fichier.</p>
+    <div class="prov-grid" id="provGrid" role="group" aria-label="Service d'IA"></div>
+    <div id="keyStep" hidden>
+      <div class="field">
+        <label for="apiKey">Clé <span id="keyService" style="opacity:.6;font-weight:700"></span></label>
+        <input id="apiKey" type="password" spellcheck="false" autocomplete="off" placeholder="Colle ta clé ici">
+        <span class="sub" id="apiKeyHint"></span>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="btnApiTest">Tester les modèles</button>
+        <button class="btn" id="btnApiSave">Enregistrer</button>
+        <button class="btn ghost" id="btnApiClear">Effacer</button>
+      </div>
+      <div class="field" style="margin-top:10px">
+        <label for="apiModelSelect">Modèle qui répond</label>
+        <select id="apiModelSelect"><option value="">— teste ta clé d'abord —</option></select>
+        <span class="sub" id="apiModelHint"></span>
+      </div>
     </div>
     <p class="status" id="apiStatus"></p>
   </div>
 </div>
 
-<div class="modal-wrap" id="ghModal">
-  <div class="modal panel" role="dialog" aria-modal="true" aria-labelledby="ghTitle">
-    <div class="modal-head">
-      <h2 id="ghTitle">Sauvegarde GitHub</h2>
-      <button class="icon-btn small panel" data-close="ghModal" aria-label="Fermer">✕</button>
-    </div>
-    <p class="note">L'application pousse son propre fichier HTML vers ton dépôt, puis vérifie à chaque démarrage que sa version et son contenu sont à jour. En cas d'échec réseau, elle démarre normalement.</p>
-    <div class="grid2">
-      <div class="field"><label for="ghUser">GITHUB_USERNAME</label><input id="ghUser" spellcheck="false" placeholder="mon-pseudo"></div>
-      <div class="field"><label for="ghRepo">GITHUB_REPO</label><input id="ghRepo" spellcheck="false" placeholder="mon-depot"></div>
-      <div class="field"><label for="ghBranch">GITHUB_BRANCH</label><input id="ghBranch" spellcheck="false" placeholder="main"></div>
-      <div class="field"><label for="ghPath">GITHUB_TARGET_PATH</label><input id="ghPath" spellcheck="false" placeholder="dossier/index.html"></div>
-    </div>
-    <div class="field">
-      <label for="ghToken">GITHUB_TOKEN</label>
-      <input id="ghToken" type="password" spellcheck="false" autocomplete="off" placeholder="ghp_… (droits contents:write)">
-      <span class="sub">Conservé localement (localStorage) et utilisé uniquement pour l'API GitHub. Ne le commite jamais.</span>
-    </div>
-    <div class="row">
-      <button class="btn primary" id="btnGhSave">Enregistrer</button>
-      <button class="btn" id="btnGhPush">Pousser maintenant</button>
-      <button class="btn ghost" id="btnGhCheck">Vérifier les MAJ</button>
-    </div>
-    <p class="status" id="ghStatus"></p>
-  </div>
+<div class="upd-banner" id="updBar" hidden role="status">
+  <span class="upd-dot"></span>
+  <span id="updText">Mise à jour disponible</span>
+  <button class="btn primary" id="updGo">Mettre à jour</button>
+  <button class="btn ghost" id="updLater">Plus tard</button>
 </div>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
@@ -411,8 +402,7 @@ button{font-family:var(--ui-font);color:var(--ink);touch-action:manipulation}
 /* ============================================================
    0. VERSION, INSTANTANÉ DE LA SOURCE (auto-update GitHub)
    ============================================================ */
-const APP_VERSION = '1.0.2';
-const SOURCE_SNAPSHOT = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const APP_VERSION = '1.1.0';
 
 const TAU = Math.PI * 2;
 const $  = (s, r = document) => r.querySelector(s);
@@ -597,6 +587,56 @@ const effects = [];
 const particles = [];
 const bolts = [];
 
+/* ---------- ciel, météo & environnement (pouvoirs divins) ---------- */
+const WEATHER_KINDS = ['clear', 'rain', 'snow', 'storm', 'petals', 'fog', 'leaves', 'fireflies', 'embers'];
+const SKY_PRESETS = {
+  day:   { grad: ['#4C93C4', '#7FC2DF', '#BEE9E8'], stars: 0, body: 'sun' },
+  dawn:  { grad: ['#2E3E6B', '#8A6E9E', '#F2A48A', '#FFD9A0'], stars: 0.3, body: 'sun' },
+  dusk:  { grad: ['#2A2340', '#6B3F63', '#D9622B', '#F6AE2D'], stars: 0.5, body: 'sun' },
+  night: { grad: ['#060A1C', '#101A3E', '#22325E', '#3B4A72'], stars: 1, body: 'moon' },
+  storm: { grad: ['#2A2C38', '#3E4553', '#5A6472', '#7D8794'], stars: 0, body: 'none' },
+  void:  { grad: ['#05030C', '#120A22', '#1C1030'], stars: 1, body: 'none' }
+};
+const sky = { mode: null, grad: null, stars: 0, body: null, face: null, mouth: null, color: null, scale: 1, x: null, y: null };
+const weather = { kind: 'clear', intensity: 1 };
+
+function setSky(o) {
+  o = o || {};
+  const preset = o.mode && SKY_PRESETS[o.mode] ? SKY_PRESETS[o.mode] : null;
+  if (preset) {
+    sky.mode = o.mode;
+    sky.grad = preset.grad.slice();
+    sky.stars = preset.stars;
+    if (o.body == null) sky.body = preset.body;
+    if (o.mode === 'night' && o.face == null && !o.mouth) { sky.face = null; }
+  }
+  if (o.body != null) sky.body = ['sun', 'moon', 'none'].indexOf(o.body) >= 0 ? o.body : sky.body;
+  if (Array.isArray(o.grad) && o.grad.length) sky.grad = o.grad.map(c => safeColor(c, '#4C93C4'));
+  if (o.color) {
+    const base = safeColor(o.color, '#4C93C4');
+    sky.color = base;
+    sky.grad = [shadeOf(base, 0.5), mixColor(base, '#FFFFFF', 0.3), mixColor(base, '#FFFFFF', 0.58)];
+  }
+  if (o.stars != null) sky.stars = clamp(num(o.stars, 0), 0, 1);
+  if (o.face != null) sky.face = ['smile', 'star_eyes', 'wink', 'angry', 'sleepy', 'none'].indexOf(o.face) >= 0 ? o.face : null;
+  if (o.mouth != null) sky.mouth = ['smile', 'grin', 'flat', 'none'].indexOf(o.mouth) >= 0 ? o.mouth : null;
+  if (o.scale != null) sky.scale = clamp(num(o.scale, 1), 0.4, 2.6);
+  if (o.x != null) sky.x = clamp(num(o.x, 0.8), 0.05, 0.95);
+  if (o.y != null) sky.y = clamp(num(o.y, 0.2), 0.05, 0.85);
+  if (o.reset) {
+    sky.mode = null; sky.grad = null; sky.stars = 0; sky.body = null;
+    sky.face = null; sky.mouth = null; sky.color = null; sky.scale = 1; sky.x = null; sky.y = null;
+  }
+  bgDirty = true;
+}
+
+function setWeather(kind, intensity) {
+  kind = String(kind || 'clear');
+  weather.kind = WEATHER_KINDS.indexOf(kind) >= 0 ? kind : 'clear';
+  weather.intensity = clamp(num(intensity, 1), 0.2, 2.2);
+  return weather.kind;
+}
+
 /* ---------- décor ---------- */
 let clouds = [], ridges = [], blades = [], tufts = [], flowers = [], trees = [], birds = [], pollen = [], rocks = [];
 let bgCv = document.createElement('canvas');
@@ -749,7 +789,7 @@ function buildScenery(mobile) {
    ============================================================ */
 function skyGradient(c) {
   const g = c.createLinearGradient(0, 0, 0, groundY + H * 0.08);
-  const cols = P.sky;
+  const cols = (sky.grad && sky.grad.length) ? sky.grad : P.sky;
   for (let i = 0; i < cols.length; i++) {
     g.addColorStop(cols.length === 1 ? 0 : i / (cols.length - 1), cols[i]);
   }
@@ -757,21 +797,176 @@ function skyGradient(c) {
   c.fillRect(-60, -60, W + 120, H + 120);
 }
 
+let starField = null;
+function makeStars() {
+  const rng = mulberry32(9137);
+  starField = [];
+  for (let i = 0; i < 120; i++) {
+    starField.push({ x: rng(), y: rng() * 0.74, r: 0.7 + rng() * 1.7, ph: rng() * TAU, big: rng() < 0.12 });
+  }
+}
+function drawStars(c, t) {
+  if (sky.stars <= 0.01) return;
+  if (!starField) makeStars();
+  c.save();
+  c.globalAlpha = clamp(sky.stars, 0, 1);
+  for (const s of starField) {
+    const a = 0.5 + Math.sin(t * 1.6 + s.ph) * 0.42;
+    const x = s.x * W, y = s.y * H;
+    c.fillStyle = alphaOf('#FFF8EB', a);
+    c.beginPath();
+    if (s.big) starPath(c, x, y, s.r * 5, s.r * 5, 4);
+    else c.arc(x, y, s.r, 0, TAU);
+    c.fill();
+  }
+  c.restore();
+}
+
+function drawCelestialFace(c, x, y, r) {
+  const face = sky.face;
+  const mouth = sky.mouth || ((face === 'smile' || face === 'star_eyes') ? 'smile' : null);
+  if (!face && !mouth) return;
+  const ink = '#2A2333';
+  c.save();
+  c.translate(x, y);
+  c.lineCap = 'round';
+  c.lineWidth = Math.max(2, r * 0.07);
+  c.strokeStyle = ink;
+  c.fillStyle = ink;
+  const ey = -r * 0.16, ex = r * 0.28;
+  if (face === 'star_eyes') {
+    for (const s of [-1, 1]) {
+      c.beginPath();
+      starPath(c, s * ex, ey, r * 0.3, r * 0.3, 5);
+      c.fillStyle = '#F6AE2D'; c.fill();
+      c.strokeStyle = ink; c.stroke();
+    }
+  } else if (face === 'wink') {
+    c.beginPath(); c.arc(-ex, ey, r * 0.085, 0, TAU); c.fill();
+    c.beginPath(); c.moveTo(ex - r * 0.14, ey); c.quadraticCurveTo(ex, ey + r * 0.13, ex + r * 0.14, ey); c.stroke();
+  } else if (face === 'sleepy') {
+    for (const s of [-1, 1]) {
+      c.beginPath(); c.moveTo(s * ex - r * 0.14, ey); c.quadraticCurveTo(s * ex, ey + r * 0.12, s * ex + r * 0.14, ey); c.stroke();
+    }
+  } else if (face === 'angry') {
+    for (const s of [-1, 1]) {
+      c.beginPath(); c.moveTo(s * ex - r * 0.16, ey - r * 0.13); c.lineTo(s * ex + r * 0.15, ey + r * 0.05); c.stroke();
+    }
+  } else {
+    for (const s of [-1, 1]) { c.beginPath(); c.arc(s * ex, ey, r * 0.085, 0, TAU); c.fill(); }
+  }
+  if (mouth === 'smile' || mouth === 'grin') {
+    c.beginPath();
+    c.arc(0, r * 0.1, r * 0.3, 0.18 * Math.PI, 0.82 * Math.PI);
+    if (mouth === 'grin') { c.closePath(); c.fillStyle = ink; c.fill(); }
+    else c.stroke();
+  } else if (mouth === 'flat') {
+    c.beginPath(); c.moveTo(-r * 0.16, r * 0.22); c.lineTo(r * 0.16, r * 0.22); c.stroke();
+  }
+  c.restore();
+}
+
 function drawSun(c, t) {
-  const sx = W * P.sunX, sy = H * P.sunY;
-  const r = Math.min(W, H) * 0.085;
+  const body = sky.body === 'none' ? null : (sky.body || 'sun');
+  if (!body) return;
+  const sx = W * (sky.x != null ? sky.x : P.sunX);
+  const sy = sky.y != null ? H * sky.y : Math.max(H * P.sunY, W < 620 ? 200 : 110);
+  const r = Math.min(W, H) * 0.085 * (sky.scale || 1);
+  const isMoon = body === 'moon';
+  const col = sky.color ? safeColor(sky.color, P.sun) : (isMoon ? '#FFF8EB' : P.sun);
+  const edge = isMoon ? '#D6D0C0' : (sky.color ? shadeOf(col, 0.22) : P.sunEdge);
   const glow = c.createRadialGradient(sx, sy, r * 0.2, sx, sy, r * 4.2);
-  glow.addColorStop(0, P.sunGlow);
-  glow.addColorStop(0.45, alphaOf(P.sunGlow, 0.16));
+  const glowCol = isMoon ? '#DCE6FF' : col;
+  glow.addColorStop(0, alphaOf(glowCol, isMoon ? 0.36 : 0.6));
+  glow.addColorStop(0.45, alphaOf(glowCol, 0.14));
   glow.addColorStop(1, 'rgba(255,255,255,0)');
   c.fillStyle = glow;
   c.beginPath(); c.arc(sx, sy, r * 4.2, 0, TAU); c.fill();
   const pulse = 1 + Math.sin(t * 0.5) * 0.015;
   c.beginPath(); c.arc(sx, sy, r * pulse, 0, TAU);
-  c.fillStyle = P.sun; c.fill();
+  c.fillStyle = col; c.fill();
   c.lineWidth = 2; c.strokeStyle = alphaOf(P.ink, 0.16); c.stroke();
-  c.beginPath(); c.arc(sx - r * 0.1, sy - r * 0.12, r * 0.72, 0, TAU);
-  c.fillStyle = alphaOf(P.sunEdge, 0.55); c.fill();
+  if (isMoon) {
+    c.save();
+    c.beginPath(); c.arc(sx, sy, r * 0.98, 0, TAU); c.clip();
+    c.fillStyle = alphaOf('#B9B2A0', 0.5);
+    const craters = [[-0.28, -0.24, 0.16], [0.24, -0.04, 0.2], [-0.08, 0.34, 0.14], [0.3, 0.34, 0.1]];
+    for (const k of craters) { c.beginPath(); c.arc(sx + k[0] * r, sy + k[1] * r, k[2] * r, 0, TAU); c.fill(); }
+    c.restore();
+  } else {
+    c.beginPath(); c.arc(sx - r * 0.1, sy - r * 0.12, r * 0.72, 0, TAU);
+    c.fillStyle = alphaOf(edge, 0.55); c.fill();
+  }
+  drawCelestialFace(c, sx, sy, r);
+}
+
+/* Météo : dessin procédural sans allocation, pour rester fluide sur mobile */
+function drawWeather(c, t) {
+  const kind = weather.kind;
+  if (kind === 'clear') return;
+  const f = weather.intensity;
+  const wet = kind === 'rain' || kind === 'storm';
+  const n = Math.round((wet ? 110 : kind === 'snow' ? 70 : 55) * f);
+  c.save();
+  if (kind === 'fog') {
+    for (let i = 0; i < 5; i++) {
+      const x = ((t * (8 + i * 4) + i * W * 0.27) % (W + 320)) - 160;
+      const y = H * (0.3 + i * 0.12) + Math.sin(t * 0.3 + i) * 8;
+      const g = c.createRadialGradient(x, y, 10, x, y, 190 * f);
+      g.addColorStop(0, 'rgba(255,255,255,.20)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = g;
+      c.beginPath(); c.ellipse(x, y, 210 * f, 70 * f, 0, 0, TAU); c.fill();
+    }
+    c.restore();
+    return;
+  }
+  for (let i = 0; i < n; i++) {
+    const sx = (i * 73.13) % 1;
+    const sy = (i * 37.71) % 1;
+    const drift = Math.sin(t * 0.7 + i) * (kind === 'snow' ? 26 : 8);
+    let x, y;
+    if (kind === 'embers') {
+      x = sx * W + drift;
+      y = H - ((sy * H + t * (46 + (i % 5) * 14) * f) % (H + 40));
+    } else if (kind === 'fireflies') {
+      x = (sx * W + Math.sin(t * 0.6 + i) * 40 + W) % W;
+      y = (sy * H * 0.8 + H * 0.15 + Math.cos(t * 0.5 + i * 1.7) * 22);
+    } else {
+      const vx = wet ? (140 + (i % 5) * 60) * f : (kind === 'petals' || kind === 'leaves' ? 40 * f : 26 * f);
+      x = ((sx * (W + 120) + t * vx) % (W + 120)) - 60;
+      const vy = wet ? 1050 * f : (kind === 'snow' ? 95 : 70) * f;
+      y = ((sy * (H + 80) + t * vy) % (H + 80)) - 40;
+    }
+    if (wet) {
+      c.strokeStyle = alphaOf('#DCEBEE', 0.5 + (i % 3) * 0.08);
+      c.lineWidth = 1.4;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x - 4, y + 16 + (i % 3) * 6); c.stroke();
+    } else if (kind === 'snow') {
+      c.fillStyle = alphaOf('#FFFFFF', 0.8);
+      c.beginPath(); c.arc(x + drift * 0.3, y, 1.4 + (i % 4) * 0.55, 0, TAU); c.fill();
+    } else if (kind === 'petals') {
+      c.save(); c.translate(x, y); c.rotate(t * 1.6 + i);
+      c.fillStyle = alphaOf(i % 3 ? '#F2A9A0' : '#FFF8EB', 0.85);
+      c.beginPath(); c.ellipse(0, 0, 4.2, 2.4, 0, 0, TAU); c.fill();
+      c.lineWidth = 1; c.strokeStyle = alphaOf('#2A2333', 0.35); c.stroke(); c.restore();
+    } else if (kind === 'leaves') {
+      c.save(); c.translate(x, y); c.rotate(t * 2.4 + i);
+      c.fillStyle = alphaOf(i % 2 ? P.accent : P.hill[1], 0.85);
+      c.beginPath(); c.ellipse(0, 0, 5, 2.6, 0, 0, TAU); c.fill();
+      c.lineWidth = 1.1; c.strokeStyle = alphaOf(P.ink, 0.45); c.stroke(); c.restore();
+    } else if (kind === 'fireflies') {
+      const a = 0.35 + Math.abs(Math.sin(t * 1.2 + i)) * 0.55;
+      c.fillStyle = alphaOf('#FFF6A8', a * 0.35);
+      c.beginPath(); c.arc(x, y, 8, 0, TAU); c.fill();
+      c.fillStyle = alphaOf('#FFF6A8', a);
+      c.beginPath(); c.arc(x, y, 2.2, 0, TAU); c.fill();
+    } else if (kind === 'embers') {
+      c.fillStyle = alphaOf(i % 2 ? '#F6AE2D' : '#D9622B', 0.5 + (i % 5) * 0.09);
+      c.beginPath(); c.arc(x, y, 1.6 + (i % 3) * 0.8, 0, TAU); c.fill();
+    }
+  }
+  c.restore();
 }
 
 /* Nuages : sprites pré-calculés (union de puffs + contour unique) */
@@ -1891,6 +2086,19 @@ function drawEntityShadow(c, e) {
 }
 
 function drawEntityAura(c, e) {
+  if (e.shieldT > 0) {
+    const pulse = 0.5 + Math.sin(e.t * 5) * 0.5;
+    c.save();
+    c.translate(e.x, e.y);
+    c.beginPath();
+    c.ellipse(0, 0, e.w * 0.62, e.h * 0.55, 0, 0, TAU);
+    c.fillStyle = alphaOf('#3DCCC7', 0.10 + pulse * 0.06);
+    c.fill();
+    c.lineWidth = 2.6;
+    c.strokeStyle = alphaOf('#3DCCC7', 0.7 + pulse * 0.25);
+    c.stroke();
+    c.restore();
+  }
   if (e.aura == null) return;
   const pulse = 0.5 + Math.sin(e.t * 2.4) * 0.5;
   c.save();
@@ -1911,7 +2119,7 @@ function drawEntity(c, e) {
   c.save();
   const breathe = e.behavior === 'static_aura' ? Math.sin(e.t * 1.8) * 1.6 : 0;
   c.translate(e.x, e.y + e.bobY + breathe);
-  c.rotate(e.tilt || 0);
+  c.rotate((e.tilt || 0) + (e.roll || 0));
   c.scale((e.dir || 1) * (e.scale || 1) * sc, (e.scale || 1) * sc);
   if (e.flash > 0) {
     c.shadowColor = 'rgba(255,254,235,0.95)';
@@ -1997,6 +2205,7 @@ function drawSpeechBubbles(c, list) {
   const placed = [];
   for (const e of list) {
     if (!e.bubble || e.bubble.life <= 0) continue;
+    if (placed.length >= 2) break;
     const m = bubbleMetrics(c, e);
     const r = { x: m.bx - 3, y: m.by - 3, w: m.bw + 6, h: m.bh + 24 };
     let hit = false;
@@ -2121,7 +2330,10 @@ function addEntity(def, opts) {
     aura: def.behavior === 'static_aura' ? 1 : null,
     ambient: !!opts.ambient,
     homeX: 0,
-    smokeT: 0
+    smokeT: 0,
+    ability: null, abilityPower: 6, abilityT: rnd(3.2, 1.4),
+    special: null, roll: 0, frozenT: 0, shieldT: 0,
+    baseScale: null, tpT: 2
   };
 
   const margin = Math.max(60, visW * 0.7);
@@ -2162,11 +2374,139 @@ function addEntity(def, opts) {
 
 function speak(e, text) {
   if (!e || !text) return;
-  e.bubble = { text: String(text).slice(0, 120), life: 3.6, age: 0 };
+  e.bubble = { text: String(text).slice(0, 110), life: 3.0, age: 0 };
 }
 
 function removeAllEntities() {
   entities.length = 0;
+}
+
+/* ---------- capacités & comportements spéciaux ---------- */
+const ABILITY_KINDS = ['fire', 'ice', 'lightning', 'heal', 'shield', 'laser', 'meteor'];
+const SPECIAL_KINDS = ['follow', 'orbit', 'dance', 'jump_loop', 'spin', 'patrol', 'chase', 'flee', 'teleport', 'pulse', 'zigzag'];
+
+function setEntityAbility(e, kind, power) {
+  if (!e) return;
+  if (!kind || kind === 'none') { e.ability = null; return; }
+  e.ability = ABILITY_KINDS.indexOf(kind) >= 0 ? kind : 'fire';
+  e.abilityPower = clamp(num(power, 6), 1, 10);
+  e.abilityT = rnd(3, 1.4);
+  e.flash = 0.7;
+  addRing(e.x, e.y + e.bottom * 0.3 * e.scale, P.accent, Math.max(60, e.w * 0.7), 0.5);
+}
+
+function setEntitySpecial(e, kind, speed) {
+  if (!e) return;
+  if (!kind || kind === 'none') { e.special = null; e.roll = 0; return; }
+  if (SPECIAL_KINDS.indexOf(kind) < 0) kind = 'patrol';
+  e.special = { kind: kind, speed: clamp(num(speed, 1.6), 0.2, 8), ph: Math.random() * TAU };
+  if (e.baseScale == null) e.baseScale = e.scale;
+  e.orbitA = Math.random() * TAU;
+  e.tpT = rnd(2.6, 1.2);
+  e.flash = 0.5;
+}
+
+function castAbility(e) {
+  if (!e || !e.ability) return;
+  const pw = e.abilityPower || 6;
+  let target = null, bd = 1e9;
+  for (const o of entities) {
+    if (o === e) continue;
+    const d = Math.abs(o.x - e.x);
+    if (d < bd) { bd = d; target = o; }
+  }
+  const tx = target ? target.x : (pointer.x || W * 0.5);
+  const ty = target ? target.y + target.bottom * 0.3 * target.scale : groundY - 40;
+  const k = e.ability;
+  if (k === 'fire') spawnExplosion(tx, ty, pw * 0.5, '#D9622B');
+  else if (k === 'meteor') spawnMeteor(tx, pw * 0.65);
+  else if (k === 'lightning') spawnBolt(tx, pw * 0.65, '#FFF8D0');
+  else if (k === 'laser') spawnBolt(tx, 4, '#3DCCC7');
+  else if (k === 'ice') {
+    if (target) target.frozenT = 3 + pw * 0.2;
+    for (let i = 0; i < 16; i++) {
+      spawnParticle({ type: 'sparkle', x: tx + rnd(30, -30), y: ty + rnd(30, -30), vx: rnd(60, -60), vy: rnd(20, -90), life: rnd(0.9, 0.3), r: rnd(3.4, 1.4), color: '#BEE9E8' });
+    }
+  } else if (k === 'heal') {
+    for (let i = 0; i < 18; i++) {
+      spawnParticle({ type: 'sparkle', x: e.x + rnd(50, -50), y: e.y + rnd(40, -70), vx: rnd(40, -40), vy: rnd(-20, -110), life: rnd(1.1, 0.5), r: rnd(4, 1.6), color: '#9BDD72' });
+    }
+    e.flash = 0.9;
+  } else if (k === 'shield') {
+    e.shieldT = 4.5;
+    e.aura = 1;
+    addRing(e.x, e.y + e.bottom * 0.4 * e.scale, '#3DCCC7', Math.max(70, e.w * 0.9), 0.55);
+  }
+}
+
+function updateAbilities(dt) {
+  for (const e of entities) {
+    if (!e.ability) continue;
+    e.abilityT -= dt;
+    if (e.abilityT > 0) continue;
+    e.abilityT = 2.4 + Math.random() * 2.2;
+    castAbility(e);
+  }
+}
+
+function updateSpecial(e, dt) {
+  const s = e.special;
+  if (!s) return;
+  const k = s.kind;
+  const sp = s.speed || 1.6;
+  if (k === 'follow') {
+    const tx = pointer.x || W * 0.5;
+    const ty = (pointer.y || H * 0.5) - 50;
+    e.x += (tx - e.x) * Math.min(1, dt * sp * 1.4);
+    e.y += (ty - e.y) * Math.min(1, dt * sp * 1.4);
+    e.dir = tx >= e.x ? 1 : -1;
+  } else if (k === 'orbit') {
+    e.orbitA = (e.orbitA || 0) + dt * sp * 1.1;
+    const cx = W * 0.5;
+    const cy = Math.min(groundY - 130, H * 0.4);
+    e.x = cx + Math.cos(e.orbitA) * Math.min(W * 0.32, 210);
+    e.y = cy + Math.sin(e.orbitA) * 66;
+    e.dir = Math.sin(e.orbitA) >= 0 ? 1 : -1;
+  } else if (k === 'dance') {
+    e.bobY = -Math.abs(Math.sin(e.t * 5.2 * sp)) * 14;
+    e.tilt = Math.sin(e.t * 7 * sp) * 0.16;
+  } else if (k === 'jump_loop') {
+    if (e.grounded) { e.vy = -rnd(540, 300) * Math.min(1.8, sp); e.grounded = false; }
+  } else if (k === 'spin') {
+    e.roll = (e.roll || 0) + dt * sp * 2.1;
+    e.bobY = Math.sin(e.t * 4) * 5;
+  } else if (k === 'chase') {
+    let best = null, bd = 1e9;
+    for (const o of entities) {
+      if (o === e) continue;
+      const d = Math.abs(o.x - e.x);
+      if (d < bd) { bd = d; best = o; }
+    }
+    if (best) {
+      const dir = Math.sign(best.x - e.x) || 1;
+      e.x += dir * Math.min(260, 80 * sp) * dt;
+      e.dir = dir;
+      e.bobY = Math.sin(e.t * 5) * 4;
+    }
+  } else if (k === 'flee') {
+    const px = pointer.x != null ? pointer.x : W * 0.5;
+    e.x += Math.sign(e.x - px || 1) * Math.min(230, 82 * sp) * dt;
+    e.bobY = Math.sin(e.t * 4.4) * 6;
+  } else if (k === 'teleport') {
+    e.tpT = (e.tpT || 2) - dt;
+    if (e.tpT <= 0) {
+      e.tpT = rnd(4, 1.6) / sp;
+      addRing(e.x, e.y, P.accent, 60, 0.4);
+      e.x = rnd(W - 60, 60);
+      dustBurst(e.x, groundY - 4, 6, P.accent);
+    }
+  } else if (k === 'pulse') {
+    if (e.baseScale == null) e.baseScale = e.scale;
+    e.scale = clamp(e.baseScale * (1 + Math.sin(e.t * 3 * sp) * 0.14), 0.3, 2.2);
+  } else if (k === 'zigzag') {
+    e.bobY = Math.sin(e.t * 5 * sp) * 16;
+    e.tilt = Math.cos(e.t * 5 * sp) * 0.1;
+  }
 }
 
 /* ---------- particules ---------- */
@@ -2208,9 +2548,11 @@ function updateEntities(dt) {
     }
     e.speakTimer -= dt;
     if (e.speakTimer <= 0 && e.speechLines.length && !e.dragging) {
-      e.speakTimer = rnd(10.5, 5.5);
-      speak(e, pick(e.speechLines));
+      e.speakTimer = rnd(16, 9);
+      if (!entities.some(o => o !== e && o.bubble)) speak(e, pick(e.speechLines));
     }
+    if (e.shieldT > 0) e.shieldT = Math.max(0, e.shieldT - dt);
+    if (e.frozenT > 0) { e.frozenT = Math.max(0, e.frozenT - dt); e.vx = 0; e.vy = 0; }
 
     /* fumée d'échappement */
     if (e.behavior === 'drive_smoke') {
@@ -2236,8 +2578,23 @@ function updateEntities(dt) {
 
     e.tilt *= Math.pow(0.0004, dt);
 
+    /* comportement spécial programmé par l'IA */
+    if (e.special) {
+      updateSpecial(e, dt);
+      if (e.special.kind === 'follow' || e.special.kind === 'orbit' || e.special.kind === 'chase' || e.special.kind === 'flee') {
+        e.x = clamp(e.x, 26, W - 26);
+        e.y = clamp(e.y, 30, H - 30);
+        e.vx = 0; e.vy = 0; e.grounded = false;
+        e.roll = (e.roll || 0) * 0.98;
+        continue;
+      }
+    }
+
     /* comportements */
-    if (e.behavior === 'walk_talk' || e.behavior === 'drive_smoke') {
+    if (e.frozenT > 0) {
+      e.vx = 0;
+      e.vy = 0;
+    } else if (e.behavior === 'walk_talk' || e.behavior === 'drive_smoke') {
       const target = e.speed * (e.behavior === 'drive_smoke' ? 1.6 : 1);
       const roam = Math.max(60, 130 - e.w * 0.26);
       e.vx += e.dir * target * dt * 3.4;
@@ -3441,10 +3798,193 @@ const NARR_RULE = [
   'La gravité range ses affaires et s\'en va.'
 ];
 
+/* ---------- compréhension locale des ordres divins ---------- */
+const NUM_FR = { deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12 };
+const COLOR_WORDS = {
+  rouge: '#D62828', bleu: '#5FA8D3', vert: '#6AB04C', rose: '#F2A9A0', violet: '#8A5AA8',
+  mauve: '#C9C2DF', or: '#F6AE2D', jaune: '#F6E05E', argent: '#D9DEE7', noir: '#2A2333',
+  blanc: '#FFF8EB', orange: '#D9622B'
+};
+
+function countIn(n, d) {
+  const m = n.match(/\b(\d{1,2})\b/);
+  if (m) return clamp(parseInt(m[1], 10) || d, 1, 12);
+  const w = n.match(/\b(deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze)\b/);
+  if (w) return NUM_FR[w[1]] || d;
+  if (/plusieurs|plein|des dizaines|une serie|une pluie de/.test(n)) return 5;
+  return d;
+}
+
+function localTarget(n) {
+  if (/toutes?|tous|tout|monde|scene|entites|ils|elles/.test(n)) return 'all';
+  for (const e of entities) {
+    if (e.name && n.indexOf(normFR(e.name)) >= 0) return e.name;
+  }
+  for (const e of entities) {
+    const w = normFR(e.name).split(/\s+/).filter(x => x.length > 3);
+    if (w.some(x => n.indexOf(x) >= 0)) return e.name;
+  }
+  return '';
+}
+
+function godNarration(a) {
+  if (!a) return pick(NARR_SPAWN);
+  if (a.type === 'sky') return pick(['Le ciel se plie à ta voix.', 'Les nuages changent de camp.', 'Même le soleil écoute.']);
+  if (a.type === 'weather') return pick(['Le temps obéit. Encore.', 'Un nouveau climat, en une phrase.']);
+  if (a.type === 'kill') return pick(['Un souffle. Il ne reste que l\'herbe.', 'Le pré est propre. Trop propre.']);
+  if (a.type === 'ability') return pick(['Un pouvoir neuf coule dans leurs veines.', 'Ils ne savaient pas qu\'ils pouvaient faire ça.']);
+  if (a.type === 'behavior') return pick(['Leurs habitudes changent d\'un coup.', 'Nouvelle chorégraphie divine.']);
+  if (a.type === 'effect') return pick(NARR_EFFECT);
+  if (a.type === 'environment') return pick(NARR_RULE);
+  return pick(NARR_SPAWN);
+}
+
+function composeGodLocal(n, prompt) {
+  const acts = [];
+  const tgt = localTarget(n);
+  const targeted = !!tgt && tgt !== 'all';
+
+  /* 1. châtiment / nettoyage ciblé */
+  if (/\b(tue|tues|tuer|supprime|supprimes|supprimer|detruis|detruit|detruire|elimine|elimines|eliminer|eradique|extermine|disparais|disparaitre|efface|effacer|devore)\b/.test(n)) {
+    if (tgt || /toutes?|tous|tout|entites|monde|scene/.test(n)) acts.push({ type: 'kill', target: tgt || 'all' });
+  }
+
+  /* 2. ciel, soleil, lune, visage, étoiles */
+  if (/(soleil|lune|ciel|nuit|jour|aube|crepuscule|coucher|etoiles?|nuage|visage|souri)/.test(n)) {
+    const a = { type: 'sky' };
+    let ok = false;
+    if (/\blune\b/.test(n) && /(remplac|remplace|met|mets|mettre|transforme|change|devien|apparait|fais)/.test(n)) { a.body = 'moon'; ok = true; }
+    if (/\bsoleil\b/.test(n) && !/\blune\b/.test(n) && /(remplac|remplace|remets|met|mets|mettre|transforme|change|revien|ramene|fais)/.test(n)) { a.body = 'sun'; ok = true; }
+    if (/\bnuit\b|nocturne|minuit/.test(n)) { a.mode = 'night'; a.stars = 1; ok = true; }
+    else if (/crepuscule|coucher du soleil|coucher de soleil/.test(n)) { a.mode = 'dusk'; ok = true; }
+    else if (/\baube\b|lever du soleil/.test(n)) { a.mode = 'dawn'; ok = true; }
+    else if (/(tempete|orage)/.test(n) && !/vent/.test(n)) { a.mode = 'storm'; ok = true; }
+    else if (/\bjour\b/.test(n) && /(ciel|met|mets|passe|change|fais|revien)/.test(n)) { a.mode = 'day'; ok = true; }
+    if (/ciel/.test(n) && /(change|transforme|remplace|modifie)/.test(n) && !ok) { a.mode = pick(['dusk', 'night', 'dawn', 'storm']); ok = true; }
+    const starEyes = /yeux/.test(n) && /etoiles?/.test(n);
+    if (starEyes) { a.face = 'star_eyes'; ok = true; }
+    else if (/etoiles?/.test(n)) { a.stars = 1; if (!a.mode && !a.body) a.mode = 'night'; ok = true; }
+    if (/souri|smile/.test(n)) { a.mouth = 'smile'; ok = true; }
+    if (/clin d oeil|wink/.test(n)) { a.face = 'wink'; ok = true; }
+    if (/fache|en colere|enerve|angry/.test(n)) { a.face = 'angry'; ok = true; }
+    if (/endormi|dort|fatigue|sleepy/.test(n)) { a.face = 'sleepy'; ok = true; }
+    for (const k in COLOR_WORDS) {
+      if (new RegExp('\\b' + k + '\\b').test(n) && /(soleil|lune|ciel)/.test(n)) { a.color = COLOR_WORDS[k]; ok = true; break; }
+    }
+    if (ok) acts.push(a);
+  }
+
+  /* 3. météo */
+  if (!/vent|ouragan|bourrasque|tornade/.test(n)) {
+    let wk = null;
+    if (/pluie|pleut|pleuve|pleuvent|pleuvoir/.test(n)) wk = 'rain';
+    else if (/neige|grele/.test(n)) wk = 'snow';
+    else if (/brouillard|brume epaisse/.test(n)) wk = 'fog';
+    else if (/petales?/.test(n)) wk = 'petals';
+    else if (/feuilles/.test(n)) wk = 'leaves';
+    else if (/lucioles/.test(n)) wk = 'fireflies';
+    else if (/braises?|cendres/.test(n)) wk = 'embers';
+    else if (/orage|tempete/.test(n)) wk = 'storm';
+    if (wk) acts.push({ type: 'weather', weather: wk, intensity: /forte?|grosse?|enorme|tempete/.test(n) ? 1.7 : 1 });
+  }
+  if (/(beau temps|ciel (degage|clair)|arrete la pluie|stop la pluie|plus de pluie|retour au beau)/.test(n)) {
+    acts.push({ type: 'weather', weather: 'clear', intensity: 1 });
+  }
+
+  /* 3b. environnement complet (palette + climat) */
+  if (/(environnement|ambiance|decor|paysage)/.test(n) && /(change|changes|passe|modifie|transforme|autre|nouveau|nouvelle)/.test(n)) {
+    const pal = /(brume|mousse|foret|vert)/.test(n) ? 'moss'
+      : /(crepuscule|soir|chaud|dore|orange)/.test(n) ? 'dusk'
+      : palKey === 'meadow' ? 'dusk' : palKey === 'dusk' ? 'moss' : 'meadow';
+    acts.push({ type: 'palette', palette: pal });
+    if (/hiver|froid/.test(n)) acts.push({ type: 'weather', weather: 'snow', intensity: 1.2 });
+    else if (/pluie|automne/.test(n)) acts.push({ type: 'weather', weather: 'rain', intensity: 1 });
+    else if (/nuit|sombre/.test(n)) acts.push({ type: 'sky', mode: 'night' });
+  }
+
+  /* 4. capacités sur les entités existantes */
+  if (/(capacite|capacites|pouvoir|pouvoirs|donne|donnes|donner|equipe|dote|rends? capable|crache|fait tirer)/.test(n)) {
+    let ab = null;
+    if (/boule de feu|fireball|\bfeu\b|flamme|brule|incendie/.test(n)) ab = 'fire';
+    else if (/glace|gele|gel|glacial|ice/.test(n)) ab = 'ice';
+    else if (/eclair|foudre|lightning/.test(n)) ab = 'lightning';
+    else if (/soigne|soin|gueris|guerison|heal/.test(n)) ab = 'heal';
+    else if (/bouclier|protege|protection|shield/.test(n)) ab = 'shield';
+    else if (/laser|rayon/.test(n)) ab = 'laser';
+    else if (/meteore|meteorite/.test(n)) ab = 'meteor';
+    if (!ab && /(capacite|pouvoir)/.test(n)) ab = pick(ABILITY_KINDS);
+    if (ab) acts.push({ type: 'ability', target: tgt || 'all', ability: ab, power: /puissant|enorme|surpuissant|max/.test(n) ? 9 : 6 });
+  }
+
+  /* 5. comportements spéciaux */
+  const bhv = [];
+  if (/\bdanse|dansent|danser/.test(n)) bhv.push('dance');
+  if (/suit (la |le )?souris|suivent (la |le )?souris|suis moi|follow/.test(n)) bhv.push('follow');
+  if (/orbite|tourne[nt]? en rond|cercle/.test(n)) bhv.push('orbit');
+  if (/saute|sautent|sautille|sauter|jump/.test(n)) bhv.push('jump_loop');
+  if (/pivote|tourne sur eux|tourne sur lui|tourne sur elle|spin/.test(n)) bhv.push('spin');
+  if (/patrouille|garde|surveille/.test(n)) bhv.push('patrol');
+  if (/poursui|chasse|agressif|attaque les|attaquez/.test(n)) bhv.push('chase');
+  if (/fui[et]|fuient|peur|effray|evite/.test(n)) bhv.push('flee');
+  if (/teleporte|se teleportent/.test(n)) bhv.push('teleport');
+  if (/pulse|respire|gonfle/.test(n)) bhv.push('pulse');
+  if (/zigzag|serpent/.test(n)) bhv.push('zigzag');
+  if (!bhv.length && /comportements?/.test(n) && /special|speciaux|bizarre|fou|nouveau|invente|sur mesure/.test(n)) {
+    bhv.push(pick(SPECIAL_KINDS));
+  }
+  bhv.forEach(k => acts.push({ type: 'behavior', target: tgt || 'all', behavior: k, speed: 1.8 }));
+
+  /* 6. transformations */
+  if (/(grandis|grandissent|grossi|agrandi|plus grands?|geants?|enormes?)/.test(n) && !/(soleil|lune|ciel|eclair|meteore|explosion)/.test(n)) {
+    acts.push({ type: 'modify', target: tgt || 'all', scale: 1.7 });
+  }
+  if (/(rapetisse|retreci|minuscules?|plus petits?)/.test(n)) acts.push({ type: 'modify', target: tgt || 'all', scale: 0.55 });
+  if (/(fige|figent|immobilise|stop les|gele[nt]? les)/.test(n)) acts.push({ type: 'modify', target: tgt || 'all', freeze: 5 });
+  if (/(peins|repeins|colorie|change la couleur|mets? .* en)/.test(n)) {
+    for (const k in COLOR_WORDS) {
+      if (new RegExp('\\b' + k + '\\b').test(n)) { acts.push({ type: 'modify', target: tgt || 'all', color: COLOR_WORDS[k] }); break; }
+    }
+  }
+  if (/renomme|nomme/.test(n)) {
+    const mm = n.match(/renomme[^a-z0-9]+(.+?)\s+en\s+([a-z0-9 ]{2,30})/);
+    if (mm && mm[2]) acts.push({ type: 'modify', target: tgt || 'last', name: mm[2].trim() });
+  }
+  if (/(duplique|clone|copie)/.test(n)) acts.push({ type: 'duplicate', target: tgt || 'last' });
+  if (/(deplace|va|mets).*(gauche)/.test(n)) acts.push({ type: 'move', target: tgt || 'all', x: 0.2 });
+  if (/(deplace|va|mets).*(droite)/.test(n)) acts.push({ type: 'move', target: tgt || 'all', x: 0.8 });
+
+  /* 7. effets comptés ou ciblés */
+  const wantBolt = /eclair|foudre|lightning/.test(n);
+  const wantMeteor = /meteore|meteorite|asteroide/.test(n);
+  const wantSpark = /paillette|etincelle|feu d artifice|pluie d or/.test(n);
+  const wantBoom = /explosion|explose|onde de choc|bombe/.test(n);
+  const wantWind = /tempete de vent|ouragan|bourrasque|tornade|vent fort/.test(n);
+  const cnt = countIn(n, 1);
+  const plural = /eclairs|meteores|explosions|etincelles/.test(n) || cnt > 1 || /plusieurs|plein|des dizaines/.test(n);
+  if ((wantBolt || wantMeteor || wantSpark || wantBoom) && (cnt > 1 || plural || targeted)) {
+    const c = cnt > 1 ? cnt : (plural ? 3 : 1);
+    if (wantBolt) acts.push({ type: 'effect', effect: 'lightning_bolt', count: c, target: targeted ? tgt : 'random', power: 8, color: '#FFF8D0' });
+    if (wantMeteor) acts.push({ type: 'effect', effect: 'meteor_drop', count: c, target: targeted ? tgt : 'random', power: 8, color: '#F6AE2D' });
+    if (wantSpark) acts.push({ type: 'effect', effect: 'sparkle_rain', count: 1, target: 'center', power: 6, color: '#FFF8EB' });
+    if (wantBoom) acts.push({ type: 'effect', effect: 'explosion', count: c, target: targeted ? tgt : 'random', power: 8, color: '#D9622B' });
+  }
+  if (wantWind) acts.push({ type: 'environment', wind: /\bgauche\b|ouest/.test(n) ? -15 : 16, duration: 9 });
+
+  if (!acts.length) return null;
+  return {
+    intent: acts.length > 1 ? 'combo' : (acts[0].type === 'effect' ? 'effect' : 'world_rule'),
+    narration: godNarration(acts[0]),
+    entities: [], effects: [], worldModifiers: {}, actions: acts,
+    meta: { source: 'local', label: 'Générateur local' }
+  };
+}
+
 function composeLocal(prompt) {
   const n = normFR(prompt);
+  const god = composeGodLocal(n, prompt);
+  if (god) return god;
   const plan = {
-    intent: 'spawn', narration: '', entities: [], effects: [], worldModifiers: {},
+    intent: 'spawn', narration: '', entities: [], effects: [], worldModifiers: {}, actions: [],
     meta: { source: 'local', label: 'Générateur local' }
   };
   const hasLightning = hasAny(n, LEGACY_LIGHTNING);
@@ -3532,28 +4072,38 @@ function composeLocal(prompt) {
    12. PIPELINE IA — prompt strict, parseur blindé, sanitisation
    ============================================================ */
 const AI_STORE = 'ghibli.ai.v1';
-const AI_DEFAULTS = {
-  gemini: { model: 'gemini-2.0-flash' },
-  groq: { model: 'llama-3.3-70b-versatile' },
-  openrouter: { model: 'google/gemini-2.0-flash-001' }
+const PROVIDERS = {
+  gemini:     { label: 'Google AI',  hint: 'aistudio.google.com/apikey', defaultModel: 'gemini-2.0-flash', kind: 'gemini' },
+  openai:     { label: 'OpenAI',     hint: 'platform.openai.com/api-keys', defaultModel: 'gpt-4o-mini', base: 'https://api.openai.com/v1' },
+  groq:       { label: 'Groq',       hint: 'console.groq.com/keys', defaultModel: 'llama-3.3-70b-versatile', base: 'https://api.groq.com/openai/v1' },
+  openrouter: { label: 'OpenRouter', hint: 'openrouter.ai/keys', defaultModel: 'google/gemini-2.0-flash-001', base: 'https://openrouter.ai/api/v1', extra: { 'HTTP-Referer': 'https://github.com/RxZen-EXP/SandboxAI', 'X-Title': 'Ghibli God Sandbox' } },
+  mistral:    { label: 'Mistral',    hint: 'console.mistral.ai/api-keys', defaultModel: 'mistral-small-latest', base: 'https://api.mistral.ai/v1' },
+  deepseek:   { label: 'DeepSeek',   hint: 'platform.deepseek.com/api_keys', defaultModel: 'deepseek-chat', base: 'https://api.deepseek.com/v1' },
+  xai:        { label: 'xAI Grok',   hint: 'console.x.ai', defaultModel: 'grok-2-latest', base: 'https://api.x.ai/v1' }
 };
+const AI_DEFAULTS = {};
+Object.keys(PROVIDERS).forEach(k => { AI_DEFAULTS[k] = { model: PROVIDERS[k].defaultModel }; });
 const GHIBLI_COLORS = ['#6AB04C', '#3B7A57', '#F6AE2D', '#D9622B', '#A46B43', '#BEE9E8',
   '#5FA8D3', '#FFF8EB', '#C9C2DF', '#D62828', '#3DCCC7', '#588157', '#E07A5F', '#8A5A34'];
 
 function loadAI() {
-  let cfg = { provider: 'gemini', model: '', key: '' };
+  let cfg = { provider: 'gemini', model: '', key: '', keys: {}, models: {} };
   try {
     const raw = localStorage.getItem(AI_STORE);
     if (raw) cfg = Object.assign(cfg, JSON.parse(raw));
   } catch (err) {}
-  if (!cfg.model) cfg.model = AI_DEFAULTS[cfg.provider] ? AI_DEFAULTS[cfg.provider].model : 'gemini-2.0-flash';
+  if (!cfg.keys || typeof cfg.keys !== 'object') cfg.keys = {};
+  if (!cfg.models || typeof cfg.models !== 'object') cfg.models = {};
+  if (!PROVIDERS[cfg.provider]) cfg.provider = 'gemini';
+  if (!cfg.key && cfg.keys[cfg.provider]) cfg.key = cfg.keys[cfg.provider];
+  if (!cfg.model) cfg.model = (cfg.models[cfg.provider] || [])[0] || PROVIDERS[cfg.provider].defaultModel;
   return cfg;
 }
 function saveAI(cfg) {
   try { localStorage.setItem(AI_STORE, JSON.stringify(cfg)); } catch (err) { toast('Stockage local indisponible', 'bad'); }
 }
 
-const SYSTEM_PROMPT = [
+let SYSTEM_PROMPT = [
   'Tu es le démon du merveilleux qui fabrique des créatures et des catastrophes pour un bac à sable divin 2D dessiné dans le style Studio Ghibli encré (aplats chauds, ombres franches cell-shaded, contours noirs).',
   'Tu réponds UNIQUEMENT par un objet JSON valide, sans markdown, sans commentaire, sans texte avant ou après.',
   'Schéma exact :',
@@ -3567,6 +4117,46 @@ const SYSTEM_PROMPT = [
   'speechLines : 2 à 3 répliques courtes (max 80 caractères), dans la voix de la créature, avec humour.',
   'Si la demande est un phénomène (éclair, météo, gravité, explosion), utilise effects et/ou worldModifiers et laisse entities vide.',
   'Aucune coordonnée hors de ±400. Aucun texte explicatif. JSON pur.'
+].join('\n');
+
+/* ---------- Prompt v2 : pouvoirs divins complets ---------- */
+SYSTEM_PROMPT = [
+  'Tu es le moteur divin d un bac à sable 2D style Ghibli encré. Tu obéis LITTÉRALEMENT à la commande, à la lettre, sans rien ignorer.',
+  'Tu ne crées pas seulement des créatures : tu contrôles le ciel, la météo, les lois du monde, la vie et la mort des entités, leurs capacités et leurs comportements.',
+  'Tu réponds UNIQUEMENT par un objet JSON valide, sans markdown, sans commentaire, sans texte avant ou après.',
+  'Format : {"narration":"max 110 caractères, drôle et poétique","actions":[...]}',
+  'Une action = un ordre, exécuté dans l ordre du tableau. Tu peux en mettre jusqu à 12.',
+  'Actions disponibles :',
+  '{"type":"spawn","entity":{...}} : 1 à 4 nouvelles créatures (schéma plus bas).',
+  '{"type":"effect","effect":"lightning_bolt|shockwave|wind_tempest|meteor_drop|sparkle_rain|explosion","count":1-12,"target":"center|random|entities|all|<nom exact>","power":1-10,"color":"#hex"}',
+  '{"type":"kill","target":"all|<nom exact>"} : détruit les entités demandées.',
+  '{"type":"clear"} : vide toute la scène.',
+  '{"type":"ability","target":"all|<nom exact>","ability":"fire|ice|lightning|heal|shield|laser|meteor","power":1-10} : donne un pouvoir à des entités DÉJÀ présentes.',
+  '{"type":"behavior","target":"all|<nom exact>","behavior":"follow|orbit|dance|jump_loop|spin|patrol|chase|flee|teleport|pulse|zigzag","speed":0.5-6} : programme un comportement spécial.',
+  '{"type":"modify","target":"all|<nom exact>","name":"nouveau nom","scale":0.3-2.2,"speed":0-300,"color":"#hex","freeze":secondes,"flip":true}',
+  '{"type":"say","target":"all|<nom exact>","text":"..."}',
+  '{"type":"sky","mode":"day|dawn|dusk|night|storm|void","body":"sun|moon|none","face":"smile|star_eyes|wink|angry|sleepy|none","mouth":"smile|grin|flat|none","stars":0-1,"scale":0.5-2.6,"color":"#hex","x":0.05-0.95,"y":0.05-0.85}',
+  '{"type":"weather","weather":"clear|rain|snow|storm|petals|fog|leaves|fireflies|embers","intensity":0.2-2}',
+  '{"type":"palette","palette":"meadow|dusk|moss"} : change tout l environnement visuel.',
+  '{"type":"environment","gravity":-2.5-3,"wind":-25-25,"timeScale":0.2-2.4,"duration":3-40}',
+  '{"type":"move","target":"all|<nom exact>","x":0.05-0.95,"y":0.3-0.9}',
+  '{"type":"duplicate","target":"<nom exact>"}',
+  'RÈGLES DE PRÉCISION :',
+  '- Compte EXACTEMENT : "3 éclairs" => count 3 ; "quatre" => count 4 ; "plein" => 6.',
+  '- Si une entité existe déjà, ne la recrée pas : utilise ability, behavior ou modify avec son nom exact.',
+  '- "toutes les entités", "tout", "le monde" => target "all".',
+  '- Soleil, lune, visage, étoiles, nuit, coucher, ciel => action sky.',
+  '- Pluie, neige, brouillard, pétales, orage, lucioles => action weather.',
+  '- Environnement, palette, ambiance => palette et/ou weather et/ou sky.',
+  '- Tu peux combiner plusieurs actions pour un ordre complexe. Tu peux enchaîner les effets.',
+  '- N invente pas de type d action hors de cette liste. N explique rien. JSON pur.',
+  'Schéma d entité pour spawn :',
+  '{"name":"...","category":"humanoid|vehicle|hybrid_object|creature|structure","width":120,"height":160,"behavior":"walk_talk|drive_smoke|wander|fly_patrol|bounce_chaos|static_aura","speed":40,"mass":1.5,"speechLines":["..."],"layers":[...]}',
+  'Chaque entité : 6 à 14 layers ordonnées du fond vers l avant. Layer : {"shape":"roundRect|circle|ellipse|polygon|wheel|drawer|head_stylized|limb|exhaust_pipe|cape_cloth|eye_pair|tail|wing|cloudpuff|star","x":0,"y":0,"w":40,"h":40,"fill":"#hex","shade":"#hex","detailColor":"#hex","anim":"none|wheel_spin|leg_swing|arm_wave|bob|smoke_emit"}',
+  'x,y relatifs au centre (y négatif = haut). Interdit : une forme nue. Multi-couches, shade plus sombre que fill.',
+  'Couleurs : #6AB04C #3B7A57 #F6AE2D #D9622B #A46B43 #FFF8EB #BEE9E8 #5FA8D3 #C9C2DF #D62828 #3DCCC7.',
+  'speechLines : 2 à 3 répliques courtes (max 80 caractères).',
+  'Si la commande ne demande que du ciel, de la météo ou une capacité, laisse actions avec ces seules actions.'
 ].join('\n');
 
 function parsePlanText(text, prompt) {
@@ -3585,7 +4175,123 @@ function parsePlanText(text, prompt) {
   return sanitizePlan(obj, prompt);
 }
 
-function sanitizePlan(raw, prompt) {
+function sanitizeEntity(ent) {
+  ent = ent || {};
+  const cat = ['humanoid', 'vehicle', 'hybrid_object', 'creature', 'structure'].indexOf(ent.category) >= 0 ? ent.category : 'creature';
+  const beh = BEHAVIORS.indexOf(ent.behavior) >= 0 ? ent.behavior : 'wander';
+  const layers = [];
+  if (Array.isArray(ent.layers)) {
+    for (const lay of ent.layers.slice(0, 16)) {
+      if (!lay || typeof lay !== 'object') continue;
+      const shape = SHAPES.indexOf(lay.shape) >= 0 ? lay.shape : 'roundRect';
+      const fill = isColorStr(lay.fill) ? lay.fill : pick(GHIBLI_COLORS);
+      const L2 = {
+        shape: shape,
+        x: clamp(num(lay.x, 0), -320, 320),
+        y: clamp(num(lay.y, 0), -320, 320),
+        w: clamp(num(lay.w, 34), 3, 320),
+        h: clamp(num(lay.h, 34), 3, 320),
+        fill: fill,
+        anim: ['none', 'wheel_spin', 'leg_swing', 'arm_wave', 'bob', 'smoke_emit'].indexOf(lay.anim) >= 0 ? lay.anim : 'none'
+      };
+      if (isColorStr(lay.shade)) L2.shade = lay.shade;
+      if (isColorStr(lay.detailColor)) L2.detailColor = lay.detailColor;
+      if (lay.sides != null) L2.sides = clamp(num(lay.sides, 3), 3, 12);
+      if (lay.rot != null) L2.rot = clamp(num(lay.rot, 0), -Math.PI, Math.PI);
+      if (Array.isArray(lay.pts)) L2.pts = lay.pts.filter(p => Array.isArray(p) && p.length >= 2).slice(0, 12).map(p => [num(p[0], 0), num(p[1], 0)]);
+      layers.push(L2);
+    }
+  }
+  if (layers.length < 4) {
+    const w = clamp(num(ent.width, 110), 40, 360);
+    const h = clamp(num(ent.height, 140), 40, 360);
+    layers.unshift({ shape: 'ellipse', x: 0, y: h * 0.16, w: w * 0.9, h: h * 0.62, fill: pick(GHIBLI_COLORS), anim: 'none' });
+    layers.unshift({ shape: 'ellipse', x: -w * 0.16, y: -h * 0.24, w: w * 0.42, h: h * 0.34, fill: lighten(pick(GHIBLI_COLORS), 0.12), anim: 'bob' });
+    layers.push({ shape: 'star', x: w * 0.42, y: -h * 0.4, w: 22, h: 22, fill: '#F6AE2D', detailColor: '#FFF8EB', anim: 'bob', sides: 5 });
+  }
+  const speech = Array.isArray(ent.speechLines) ?
+    ent.speechLines.filter(s => typeof s === 'string' && s.trim()).slice(0, 3).map(s => s.trim().slice(0, 90)) : [];
+  return {
+    name: String(ent.name || 'Créature Innommée').slice(0, 40),
+    category: cat,
+    behavior: beh,
+    width: clamp(num(ent.width, 120), 36, 380),
+    height: clamp(num(ent.height, 150), 36, 380),
+    speed: clamp(num(ent.speed, 42), 0, 220),
+    mass: clamp(num(ent.mass, 1.4), 0.4, 8),
+    speechLines: speech.length ? speech : ['Je suis né d une commande divine.', 'Ce pré est très doux.'],
+    layers: layers
+  };
+}
+
+function sanitizeAction(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const type = String(raw.type || '').toLowerCase();
+  const color = isColorStr(raw.color) ? raw.color : null;
+  const target = typeof raw.target === 'string' ? raw.target.slice(0, 40) : 'all';
+  if (type === 'spawn') return { type: 'spawn', entity: sanitizeEntity(raw.entity || raw) };
+  if (type === 'effect') {
+    const kinds = ['lightning_bolt', 'shockwave', 'wind_tempest', 'meteor_drop', 'sparkle_rain', 'explosion'];
+    const k = String(raw.effect || raw.effectType || '');
+    return { type: 'effect', effect: kinds.indexOf(k) >= 0 ? k : 'lightning_bolt', count: clamp(Math.round(num(raw.count, 1)), 1, 12), target: target, power: clamp(num(raw.power, 7), 1, 10), color: color || '#FFF8D0' };
+  }
+  if (type === 'kill') return { type: 'kill', target: target };
+  if (type === 'clear') return { type: 'clear' };
+  if (type === 'ability') {
+    const k = String(raw.ability || '').toLowerCase();
+    return { type: 'ability', target: target, ability: ABILITY_KINDS.indexOf(k) >= 0 ? k : 'fire', power: clamp(num(raw.power, 6), 1, 10) };
+  }
+  if (type === 'behavior') {
+    const k = String(raw.behavior || '').toLowerCase();
+    return { type: 'behavior', target: target, behavior: SPECIAL_KINDS.indexOf(k) >= 0 ? k : 'patrol', speed: clamp(num(raw.speed, 1.6), 0.2, 8) };
+  }
+  if (type === 'modify') {
+    const o = { type: 'modify', target: target };
+    if (raw.name) o.name = String(raw.name).slice(0, 40);
+    if (raw.scale != null) o.scale = clamp(num(raw.scale, 1), 0.3, 2.2);
+    if (raw.speed != null) o.speed = clamp(num(raw.speed, 40), 0, 320);
+    if (color) o.color = color;
+    if (raw.freeze != null) o.freeze = clamp(num(raw.freeze, 3), 0.5, 20);
+    if (raw.flip === true) o.flip = true;
+    return o;
+  }
+  if (type === 'say') return { type: 'say', target: target, text: String(raw.text || '').slice(0, 110) };
+  if (type === 'sky') {
+    const o = { type: 'sky' };
+    if (raw.mode && SKY_PRESETS[String(raw.mode)]) o.mode = String(raw.mode);
+    if (['sun', 'moon', 'none'].indexOf(raw.body) >= 0) o.body = raw.body;
+    if (raw.face) o.face = String(raw.face).slice(0, 16);
+    if (raw.mouth) o.mouth = String(raw.mouth).slice(0, 16);
+    if (raw.stars != null) o.stars = clamp(num(raw.stars, 0), 0, 1);
+    if (raw.scale != null) o.scale = clamp(num(raw.scale, 1), 0.5, 2.6);
+    if (raw.x != null) o.x = clamp(num(raw.x, 0.8), 0.05, 0.95);
+    if (raw.y != null) o.y = clamp(num(raw.y, 0.2), 0.05, 0.85);
+    if (color) o.color = color;
+    if (raw.reset === true) o.reset = true;
+    return o;
+  }
+  if (type === 'weather') {
+    const k = String(raw.weather || '').toLowerCase();
+    return { type: 'weather', weather: WEATHER_KINDS.indexOf(k) >= 0 ? k : 'clear', intensity: clamp(num(raw.intensity, 1), 0.2, 2.2) };
+  }
+  if (type === 'palette') {
+    const k = String(raw.palette || 'meadow');
+    return { type: 'palette', palette: PAL_KEYS.indexOf(k) >= 0 ? k : 'meadow' };
+  }
+  if (type === 'environment') {
+    const o = { type: 'environment' };
+    if (raw.gravity != null) o.gravity = clamp(num(raw.gravity, 1), -2.5, 3);
+    if (raw.wind != null) o.wind = clamp(num(raw.wind, 0), -25, 25);
+    if (raw.timeScale != null) o.timeScale = clamp(num(raw.timeScale, 1), 0.2, 2.4);
+    if (raw.duration != null || raw.durationSec != null) o.duration = clamp(num(raw.duration != null ? raw.duration : raw.durationSec, 10), 3, 40);
+    return o;
+  }
+  if (type === 'move') return { type: 'move', target: target, x: clamp(num(raw.x, 0.5), 0.05, 0.95), y: raw.y != null ? clamp(num(raw.y, 0.6), 0.1, 0.95) : null };
+  if (type === 'duplicate') return { type: 'duplicate', target: target };
+  return null;
+}
+
+function sanitizePlanLegacy(raw, prompt) {
   if (!raw || typeof raw !== 'object') throw new Error('Plan vide');
   const out = {
     intent: ['spawn', 'effect', 'world_rule', 'combo'].indexOf(raw.intent) >= 0 ? raw.intent : 'spawn',
@@ -3672,16 +4378,74 @@ function sanitizePlan(raw, prompt) {
   return out;
 }
 
+/* ---------- Plan v2 : actions divines + ancien format accepté ---------- */
+function sanitizePlan(raw, prompt) {
+  if (!raw || typeof raw !== 'object') throw new Error('Plan vide');
+  const out = {
+    intent: ['spawn', 'effect', 'world_rule', 'combo'].indexOf(raw.intent) >= 0 ? raw.intent : 'combo',
+    narration: typeof raw.narration === 'string' ? raw.narration.trim().slice(0, 110) : '',
+    entities: [], effects: [], worldModifiers: {}, actions: []
+  };
+
+  if (Array.isArray(raw.actions)) {
+    for (const a of raw.actions.slice(0, 12)) {
+      const s = sanitizeAction(a);
+      if (s) out.actions.push(s);
+    }
+  }
+
+  if (Array.isArray(raw.entities)) {
+    for (const ent of raw.entities.slice(0, 4)) {
+      if (!ent || typeof ent !== 'object') continue;
+      out.entities.push(sanitizeEntity(ent));
+    }
+  }
+
+  if (Array.isArray(raw.effects)) {
+    const types = ['lightning_bolt', 'shockwave', 'wind_tempest', 'meteor_drop', 'sparkle_rain', 'explosion'];
+    for (const ef of raw.effects.slice(0, 4)) {
+      if (!ef || types.indexOf(ef.type) < 0) continue;
+      out.effects.push({
+        type: ef.type,
+        target: ['center', 'random', 'entities'].indexOf(ef.target) >= 0 ? ef.target : 'center',
+        count: clamp(Math.round(num(ef.count, 1)), 1, 12),
+        power: clamp(num(ef.power, 7), 1, 10),
+        color: isColorStr(ef.color) ? ef.color : '#FFF8D0'
+      });
+    }
+  }
+
+  const wm = raw.worldModifiers;
+  if (wm && typeof wm === 'object') {
+    if (wm.gravityMultiplier != null && isFinite(num(wm.gravityMultiplier, 1))) out.worldModifiers.gravityMultiplier = clamp(num(wm.gravityMultiplier, 1), -2.5, 4);
+    if (wm.windForce != null && isFinite(num(wm.windForce, 0))) out.worldModifiers.windForce = clamp(num(wm.windForce, 0), -30, 30);
+    if (wm.timeScale != null && isFinite(num(wm.timeScale, 1))) out.worldModifiers.timeScale = clamp(num(wm.timeScale, 1), 0.2, 2.6);
+    if (wm.durationSec != null) out.worldModifiers.durationSec = clamp(num(wm.durationSec, 10), 3, 40);
+  }
+
+  const hasContent = out.actions.length || out.entities.length || out.effects.length || Object.keys(out.worldModifiers).length;
+  if (!hasContent) throw new Error('Plan sans contenu');
+  if (!out.narration) out.narration = pick(out.actions.length ? NARR_RULE : NARR_SPAWN);
+  return out;
+}
+
+function entityContext() {
+  if (!entities.length) return 'aucune entité pour le moment.';
+  return entities.slice(-14).map(e => e.name + (e.ability ? ' [pouvoir:' + e.ability + ']' : '') + (e.special ? ' [comportement:' + e.special.kind + ']' : '')).join(' · ');
+}
+
 async function callAI(prompt) {
   const cfg = loadAI();
   if (!cfg.key) throw new Error('no-key');
+  const pr = PROVIDERS[cfg.provider] || PROVIDERS.gemini;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 24000);
+  const timer = setTimeout(() => controller.abort(), 30000);
   const t0 = performance.now();
+  const userMsg = 'Monde actuel : ' + entityContext() + '\nCommande divine : ' + prompt + '\nRéponds uniquement par le JSON strict.';
   try {
     let text = '';
-    if (cfg.provider === 'gemini') {
-      const model = cfg.model || AI_DEFAULTS.gemini.model;
+    if (pr.kind === 'gemini') {
+      const model = cfg.model || pr.defaultModel;
       const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(cfg.key);
       const res = await fetch(url, {
         method: 'POST',
@@ -3689,32 +4453,31 @@ async function callAI(prompt) {
         signal: controller.signal,
         body: JSON.stringify({
           systemInstruction: { role: 'system', parts: [{ text: SYSTEM_PROMPT }] },
-          contents: [{ role: 'user', parts: [{ text: 'Commande divine : ' + prompt + '\nRéponds uniquement par le JSON strict.' }] }],
-          generationConfig: { temperature: 1.05, topP: 0.95, maxOutputTokens: 2800, responseMimeType: 'application/json' }
+          contents: [{ role: 'user', parts: [{ text: userMsg }] }],
+          generationConfig: { temperature: 0.9, topP: 0.95, maxOutputTokens: 3200, responseMimeType: 'application/json' }
         })
       });
-      if (!res.ok) throw new Error('Gemini HTTP ' + res.status);
+      if (!res.ok) throw new Error('Google AI HTTP ' + res.status);
       const j = await res.json();
       const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
       text = parts.map(p => p.text || '').join('');
     } else {
-      const base = cfg.provider === 'groq' ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions';
       const body = {
-        model: cfg.model || AI_DEFAULTS[cfg.provider].model,
-        temperature: 1.05,
-        max_tokens: 2400,
-        messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: 'Commande divine : ' + prompt + '\nRéponds uniquement par le JSON strict.' }]
+        model: cfg.model || pr.defaultModel,
+        temperature: 0.9,
+        max_tokens: 2800,
+        messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: userMsg }]
       };
-      if (cfg.provider === 'groq') body.response_format = { type: 'json_object' };
-      const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key };
-      if (cfg.provider === 'openrouter') { headers['HTTP-Referer'] = 'https://freebuff.local'; headers['X-Title'] = 'Ghibli God Sandbox'; }
-      const res = await fetch(base, { method: 'POST', headers: headers, signal: controller.signal, body: JSON.stringify(body) });
-      if (!res.ok) throw new Error(cfg.provider + ' HTTP ' + res.status);
+      if (cfg.provider === 'groq' || cfg.provider === 'openai' || cfg.provider === 'mistral' || cfg.provider === 'deepseek') body.response_format = { type: 'json_object' };
+      const headers = Object.assign({ 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key }, pr.extra || {});
+      const res = await fetch(pr.base + '/chat/completions', { method: 'POST', headers: headers, signal: controller.signal, body: JSON.stringify(body) });
+      if (!res.ok) throw new Error(pr.label + ' HTTP ' + res.status);
       const j = await res.json();
+      if (j && j.error) throw new Error(j.error.message || 'erreur du service');
       text = (j.choices && j.choices[0] && j.choices[0].message) ? j.choices[0].message.content : '';
     }
     const plan = parsePlanText(text, prompt);
-    plan.meta = { source: 'ai', label: cfg.provider.toUpperCase(), ms: Math.round(performance.now() - t0) };
+    plan.meta = { source: 'ai', label: pr.label, ms: Math.round(performance.now() - t0) };
     return plan;
   } finally {
     clearTimeout(timer);
@@ -3729,6 +4492,10 @@ function triggerEffect(ef) {
   let x = W / 2;
   if (ef.target === 'random') x = rnd(W * 0.86, W * 0.14);
   else if (ef.target === 'entities' && entities.length) x = pick(entities).x;
+  else if (ef.target && ef.target !== 'center') {
+    const named = namedEntities(ef.target);
+    if (named.length) x = pick(named).x;
+  }
   const power = clamp(num(ef.power, 7), 1, 10);
   const color = safeColor(ef.color, '#FFF8D0');
   if (type === 'lightning_bolt') spawnBolt(x, power, color);
@@ -3744,7 +4511,6 @@ function applyWorldModifiers(wm) {
   if (wm.gravityMultiplier != null && Math.abs(num(wm.gravityMultiplier, 1) - 1) > 0.02) {
     sim.gravityMult = clamp(num(wm.gravityMultiplier, 1), -2.5, 4);
     sim.gravityTimer = sim.gravityDur = dur;
-    toast('Gravité ×' + sim.gravityMult.toFixed(2) + ' pour ' + Math.round(dur) + ' s', 'warn');
   }
   if (wm.windForce != null && Math.abs(num(wm.windForce, 0)) > 0.5) {
     sim.windBoost = clamp(num(wm.windForce, 0), -30, 30);
@@ -3754,19 +4520,166 @@ function applyWorldModifiers(wm) {
   if (wm.timeScale != null && Math.abs(num(wm.timeScale, 1) - 1) > 0.02) {
     sim.timeScale = clamp(num(wm.timeScale, 1), 0.2, 2.6);
     sim.timeTimer = sim.timeDur = dur;
-    toast('Temps ×' + sim.timeScale.toFixed(2) + ' pour ' + Math.round(dur) + ' s', 'warn');
   }
+}
+
+/* ---------- exécuteur d'actions divines ---------- */
+function bestSpawnX(width) {
+  const halfNew = num(width, 120) * 0.5 * (W < 620 ? 0.8 : 1);
+  let best = W * 0.5, bestScore = -1e9;
+  for (const f of [0.66, 0.5, 0.34, 0.76, 0.42]) {
+    const cx = W * f;
+    let nearest = 1e9;
+    for (const en of entities) nearest = Math.min(nearest, Math.abs(en.x - cx) - en.w * 0.5 * en.scale - halfNew);
+    if (nearest > bestScore) { bestScore = nearest; best = cx; }
+  }
+  return best;
+}
+
+function namedEntities(target) {
+  const t = normFR(target || '');
+  if (!t || /^(all|tous|toutes|tout|monde|scene|entites|ils|elles)$/.test(t)) return entities.slice();
+  if (/random|hasard|aleatoire/.test(t)) return entities.length ? [pick(entities)] : [];
+  if (/^(last|dernier|derniere|recent|recente)$/.test(t) && entities.length) return [entities[entities.length - 1]];
+  const exact = entities.filter(e => t.indexOf(normFR(e.name)) >= 0);
+  if (exact.length) return exact;
+  const words = t.split(/\s+/).filter(w => w.length > 2);
+  return entities.filter(e => words.some(w => normFR(e.name).indexOf(w) >= 0));
+}
+
+function dissolveEntity(e) {
+  if (!e) return;
+  const y = e.y + e.bottom * 0.5 * e.scale;
+  addRing(e.x, y, P.accent, Math.max(70, e.w * 0.8), 0.6);
+  for (let i = 0; i < 22; i++) {
+    spawnParticle({ type: 'sparkle', x: e.x + rnd(e.w * 0.4, -e.w * 0.4), y: y + rnd(40, -60), vx: rnd(120, -120), vy: rnd(-40, -220), life: rnd(1.1, 0.4), r: rnd(4, 1.4), color: i % 2 ? P.accent : '#FFF8EB' });
+  }
+  const idx = entities.indexOf(e);
+  if (idx >= 0) entities.splice(idx, 1);
+}
+
+function runAction(a) {
+  if (!a || !a.type) return null;
+  if (a.type === 'spawn') {
+    const def = a.entity;
+    if (!def) return null;
+    const e = addEntity(def, { x: bestSpawnX(def.width) });
+    if (!e.speechLines.length) e.speechLines = ['Je suis là.', 'Merci, seigneur.'];
+    e.speakTimer = 1.6;
+    e.flash = 1;
+    return { created: e };
+  }
+  if (a.type === 'effect') {
+    const n = clamp(Math.round(num(a.count, 1)), 1, 12);
+    for (let i = 0; i < n; i++) {
+      const ef = { type: a.effect, target: a.target, power: a.power, color: a.color };
+      if (n > 1 && (!a.target || a.target === 'center')) ef.target = 'random';
+      triggerEffect(ef);
+    }
+    return null;
+  }
+  if (a.type === 'kill') {
+    const list = namedEntities(a.target);
+    list.forEach(dissolveEntity);
+    if (list.length) sim.shake = Math.max(sim.shake, 5);
+    return null;
+  }
+  if (a.type === 'clear') { entities.slice().forEach(dissolveEntity); return null; }
+  if (a.type === 'ability') { namedEntities(a.target).forEach(e => setEntityAbility(e, a.ability, a.power)); return null; }
+  if (a.type === 'behavior') { namedEntities(a.target).forEach(e => setEntitySpecial(e, a.behavior, a.speed)); return null; }
+  if (a.type === 'modify') {
+    namedEntities(a.target).forEach(e => {
+      if (a.name) e.name = a.name;
+      if (a.scale != null) e.scale = a.scale;
+      if (a.speed != null) e.speed = a.speed;
+      if (a.color) {
+        e.layers.forEach(L2 => {
+          L2.fill = a.color;
+          if (L2.shade) L2.shade = shadeOf(a.color, 0.32);
+        });
+        e.flash = 0.8;
+      }
+      if (a.freeze != null) e.frozenT = a.freeze;
+      if (a.flip) e.dir = -(e.dir || 1);
+      e.flash = 0.8;
+      addRing(e.x, e.y + e.bottom * 0.3 * e.scale, P.accent, 70, 0.5);
+    });
+    return null;
+  }
+  if (a.type === 'say') { namedEntities(a.target).forEach(e => speak(e, a.text)); return null; }
+  if (a.type === 'sky') { setSky(a); return null; }
+  if (a.type === 'weather') { setWeather(a.weather, a.intensity); return null; }
+  if (a.type === 'palette') { setPalette(a.palette); return null; }
+  if (a.type === 'environment') {
+    const wm = {};
+    if (a.gravity != null) wm.gravityMultiplier = a.gravity;
+    if (a.wind != null) wm.windForce = a.wind;
+    if (a.timeScale != null) wm.timeScale = a.timeScale;
+    wm.durationSec = a.duration != null ? a.duration : 14;
+    applyWorldModifiers(wm);
+    return null;
+  }
+  if (a.type === 'move') {
+    namedEntities(a.target).forEach(e => {
+      e.x = clamp(W * a.x, 30, W - 30);
+      e.y = a.y != null ? clamp(H * a.y, 40, H - 40) : groundY - e.bottom * e.scale;
+      e.vx = 0; e.vy = 0;
+      dustBurst(e.x, groundY - 4, 6, P.accent);
+    });
+    return null;
+  }
+  if (a.type === 'duplicate') {
+    namedEntities(a.target).slice(0, 4).forEach(e => {
+      const def = {
+        name: e.name + ' bis', category: e.category, behavior: e.behavior,
+        width: e.w, height: e.h, speed: e.speed, mass: e.mass,
+        speechLines: e.speechLines.slice(), layers: JSON.parse(JSON.stringify(e.layers))
+      };
+      const copy = addEntity(def, { x: clamp(e.x + rnd(90, -90), 50, W - 50) });
+      copy.flash = 1;
+    });
+    return null;
+  }
+  return null;
+}
+
+function actionLabel(plan) {
+  const a = (plan.actions || [])[0];
+  if (a) {
+    if (a.type === 'effect') return 'Phénomène : ' + a.effect + (a.count > 1 ? ' ×' + a.count : '');
+    if (a.type === 'kill') return 'Châtiment divin';
+    if (a.type === 'clear') return 'Scène vide';
+    if (a.type === 'sky') return 'Ciel remodelé';
+    if (a.type === 'weather') return 'Météo : ' + a.weather;
+    if (a.type === 'ability') return 'Pouvoir : ' + a.ability;
+    if (a.type === 'behavior') return 'Comportement : ' + a.behavior;
+    if (a.type === 'environment') return 'Lois du monde';
+    if (a.type === 'palette') return 'Environnement';
+    return 'Décret divin';
+  }
+  if (plan.effects && plan.effects.length) return 'Phénomène divin';
+  return 'Règle du monde';
 }
 
 function applyPlan(plan, meta) {
   meta = meta || {};
   plan = plan || {};
   const created = [];
+  const actions = Array.isArray(plan.actions) ? plan.actions : [];
+  for (const a of actions) {
+    try {
+      const info = runAction(a);
+      if (info && info.created) created.push(info.created);
+    } catch (err) { console.warn('[Ghibli action]', a, err); }
+  }
   const wm = plan.worldModifiers || {};
   applyWorldModifiers(wm);
 
   if (Array.isArray(plan.effects)) {
-    for (const ef of plan.effects) triggerEffect(ef);
+    for (const ef of plan.effects) {
+      const n = clamp(Math.round(num(ef.count, 1)), 1, 12);
+      for (let i = 0; i < n; i++) triggerEffect(ef);
+    }
   }
 
   const list = Array.isArray(plan.entities) ? plan.entities.filter(Boolean).slice(0, 3) : [];
@@ -3811,7 +4724,7 @@ function applyPlan(plan, meta) {
 
   addJournalEntry({
     prompt: meta.prompt || '',
-    name: created.length ? created.map(e => e.name).join(' + ') : (plan.effects && plan.effects.length ? 'Phénomène divin' : 'Règle du monde'),
+    name: created.length ? created.map(e => e.name).join(' + ') : actionLabel(plan),
     kind: plan.intent || 'spawn',
     source: meta.source || (plan.meta && plan.meta.source) || 'local',
     plan: plan,
@@ -3859,7 +4772,6 @@ async function runCommand(text) {
     if (minDelay > 0) await new Promise(r => setTimeout(r, minDelay));
   }
   applyPlan(plan, { prompt: prompt, source: source });
-  if (source === 'ai') toast('Invocation céleste réussie', 'ok', 2200);
 }
 
 /* ============================================================
@@ -3893,9 +4805,15 @@ function spawnAmbience() {
 let updating = false;
 let voiceTimeout = null;
 
+const toastState = { last: '', lastAt: 0 };
 function toast(msg, kind, ms) {
   const wrap = $('#toasts');
   if (!wrap) return;
+  const nowMs = performance.now();
+  if (msg === toastState.last && nowMs - toastState.lastAt < 1800) return;
+  toastState.last = msg;
+  toastState.lastAt = nowMs;
+  while (wrap.children.length >= 3) wrap.removeChild(wrap.firstChild);
   const el = document.createElement('div');
   el.className = 'toast' + (kind === 'warn' ? ' warn' : kind === 'bad' ? ' bad' : '');
   const dot = document.createElement('span');
@@ -3932,7 +4850,7 @@ function showVoice(text) {
   void el.offsetWidth;
   el.style.animation = '';
   if (voiceTimeout) clearTimeout(voiceTimeout);
-  voiceTimeout = setTimeout(() => { el.hidden = true; }, 7200);
+  voiceTimeout = setTimeout(() => { el.hidden = true; }, 5200);
 }
 
 /* ============================================================
@@ -4079,148 +4997,56 @@ function closeAllModals() {
   const pp = $('#palettePop'); if (pp) pp.hidden = true;
 }
 
-/* ---------- config IA ---------- */
-function refreshAIUI() {
-  const cfg = loadAI();
-  const prov = $('#apiProvider');
-  const model = $('#apiModel');
-  const key = $('#apiKey');
-  const hint = $('#apiModelHint');
-  if (prov) prov.value = cfg.provider;
-  if (model) model.value = cfg.model || '';
-  if (key) key.value = cfg.key || '';
-  if (hint) {
-    hint.textContent = 'Défaut pour ' + cfg.provider + ' : ' + (AI_DEFAULTS[cfg.provider] ? AI_DEFAULTS[cfg.provider].model : '—');
-  }
-}
-function apiStatus(msg, isErr) {
-  const s = $('#apiStatus');
-  if (!s) return;
-  s.textContent = msg;
-  s.classList.toggle('err', !!isErr);
-}
-
-function wireAI() {
-  const prov = $('#apiProvider');
-  if (prov) {
-    prov.addEventListener('change', () => {
-      const p = prov.value;
-      const m = $('#apiModel');
-      if (m) m.value = AI_DEFAULTS[p] ? AI_DEFAULTS[p].model : '';
-      if (p === 'gemini') apiStatus('Gemini : clé sur aistudio.google.com', false);
-      else if (p === 'groq') apiStatus('Groq : clé sur console.groq.com (gratuit et rapide)', false);
-      else apiStatus('OpenRouter : clé sur openrouter.ai/keys', false);
-    });
-  }
-  const save = $('#btnApiSave');
-  if (save) save.addEventListener('click', () => {
-    const cfg = {
-      provider: ($('#apiProvider') || {}).value || 'gemini',
-      model: (($('#apiModel') || {}).value || '').trim(),
-      key: (($('#apiKey') || {}).value || '').trim()
-    };
-    if (!cfg.model) cfg.model = AI_DEFAULTS[cfg.provider] ? AI_DEFAULTS[cfg.provider].model : '';
-    saveAI(cfg);
-    apiStatus(cfg.key ? 'Clé enregistrée localement. L\'IA divine est active.' : 'Aucune clé : le générateur local reste aux commandes.', !cfg.key);
-    toast(cfg.key ? 'IA divine connectée' : 'Mode local conservé', cfg.key ? 'ok' : 'warn');
-  });
-  const clr = $('#btnApiClear');
-  if (clr) clr.addEventListener('click', () => {
-    try { localStorage.removeItem(AI_STORE); } catch (err) {}
-    const k = $('#apiKey'); if (k) k.value = '';
-    apiStatus('Clé effacée. Le générateur local prend le relais.', false);
-    toast('Clé API effacée', 'warn');
-  });
-  const test = $('#btnApiTest');
-  if (test) test.addEventListener('click', async () => {
-    const cfg = {
-      provider: ($('#apiProvider') || {}).value || 'gemini',
-      model: (($('#apiModel') || {}).value || '').trim(),
-      key: (($('#apiKey') || {}).value || '').trim()
-    };
-    if (!cfg.key) { apiStatus('Ajoute une clé pour tester.', true); return; }
-    saveAI(cfg);
-    apiStatus('Test en cours…');
-    test.disabled = true;
-    try {
-      const plan = await callAI('Un petit chat de prairie');
-      apiStatus('Connexion réussie · ' + (plan.entities.length ? plan.entities[0].name : 'plan valide') + ' · ' + (plan.meta ? plan.meta.ms : '?') + ' ms');
-      toast('IA divine opérationnelle', 'ok');
-    } catch (err) {
-      apiStatus('Échec : ' + (err && err.message ? err.message : 'erreur réseau'), true);
-    } finally {
-      test.disabled = false;
-    }
-  });
-}
-
 /* ============================================================
-   20. SYNCHRONISATION GITHUB & AUTO-UPDATE
+   20b. MISE À JOUR AUTOMATIQUE & ONGLET CLÉ
    ============================================================ */
-const GH_STORE = 'ghibli.github.v1';
-const GH_DEFAULTS = { username: 'RxZen-EXP', repo: 'SandboxAI', branch: 'main', path: 'index.html', token: '' };
+const UPDATE_URL = 'https://raw.githubusercontent.com/RxZen-EXP/SandboxAI/main/index.html';
+let updateInfo = null;
+let keyProvider = null;
 
-function loadGH() {
-  const cfg = Object.assign({}, GH_DEFAULTS);
+async function checkRemoteUpdate() {
   try {
-    const raw = localStorage.getItem(GH_STORE);
-    if (raw) Object.assign(cfg, JSON.parse(raw));
-  } catch (err) {}
-  if (!cfg.branch) cfg.branch = 'main';
-  if (!cfg.path) cfg.path = 'index.html';
-  return cfg;
-}
-function saveGH(cfg) {
-  try { localStorage.setItem(GH_STORE, JSON.stringify(cfg)); } catch (err) { toast('Stockage local indisponible', 'bad'); }
-}
-function refreshGHUI() {
-  const cfg = loadGH();
-  const map = { ghUser: 'username', ghRepo: 'repo', ghBranch: 'branch', ghPath: 'path', ghToken: 'token' };
-  Object.keys(map).forEach(id => { const el = $('#' + id); if (el) el.value = cfg[map[id]] || ''; });
-}
-function ghStatus(msg, isErr) {
-  const s = $('#ghStatus');
-  if (!s) return;
-  s.textContent = '';
-  const main = document.createElement('span');
-  main.textContent = msg;
-  s.appendChild(main);
-  const small = document.createElement('small');
-  small.textContent = 'Version locale : v' + APP_VERSION + ' · ' + (location.protocol === 'file:' ? 'fichier local' : location.hostname);
-  s.appendChild(small);
-  s.classList.toggle('err', !!isErr);
+    const res = await fetch(UPDATE_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return null;
+    const html = await res.text();
+    const v = extractVersion(html);
+    if (!v || cmpVer(v, APP_VERSION) <= 0) return null;
+    updateInfo = { html: html, version: v };
+    showUpdateBar(v);
+    return v;
+  } catch (err) {
+    console.warn('[Ghibli update]', err);
+    return null;
+  }
 }
 
-function bytesToB64(bytes) {
-  let bin = '';
-  const chunk = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunk) {
-    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-  }
-  return btoa(bin);
+function showUpdateBar(v) {
+  const bar = $('#updBar');
+  if (!bar) return;
+  const t = $('#updText');
+  if (t) t.textContent = 'Nouvelle version v' + v + ' disponible';
+  bar.hidden = false;
 }
-function b64ToUtf8(b64) {
-  const bin = atob(String(b64).replace(/\s/g, ''));
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return new TextDecoder('utf-8').decode(bytes);
-}
-function ghContentsUrl(cfg) {
-  const parts = String(cfg.path).split('/').filter(Boolean).map(encodeURIComponent).join('/');
-  return 'https://api.github.com/repos/' + encodeURIComponent(cfg.username) + '/' + encodeURIComponent(cfg.repo) + '/contents/' + parts;
-}
-function ghHeaders(cfg) {
-  const h = { 'Accept': 'application/vnd.github.v3+json' };
-  if (cfg.token) h['Authorization'] = 'Bearer ' + cfg.token;
-  return h;
-}
-async function ghFetchFile(cfg) {
-  const url = ghContentsUrl(cfg) + (cfg.branch ? '?ref=' + encodeURIComponent(cfg.branch) : '');
-  const res = await fetch(url, { headers: ghHeaders(cfg) });
-  if (res.status === 404) return null;
-  if (res.status === 401 || res.status === 403) throw new Error('accès refusé (' + res.status + ')');
-  if (!res.ok) throw new Error('GitHub HTTP ' + res.status);
-  return res.json();
+
+function wireUpdateBar() {
+  const go = $('#updGo');
+  const later = $('#updLater');
+  if (go) go.addEventListener('click', async () => {
+    const t = $('#updText');
+    if (!updateInfo) {
+      if (t) t.textContent = 'Recherche de la mise à jour…';
+      await checkRemoteUpdate();
+      if (!updateInfo) { toast('Aucune mise à jour disponible', 'warn'); if (t) t.textContent = 'Déjà à jour'; return; }
+    }
+    go.disabled = true;
+    if (t) t.textContent = 'Installation de v' + updateInfo.version + '…';
+    applyRemoteUpdate(updateInfo.html, updateInfo.version);
+  });
+  if (later) later.addEventListener('click', () => {
+    const b = $('#updBar');
+    if (b) b.hidden = true;
+    try { sessionStorage.setItem('ghibli.updSkip', APP_VERSION); } catch (err) {}
+  });
 }
 
 function extractVersion(html) {
@@ -4235,41 +5061,6 @@ function cmpVer(a, b) {
     if (d !== 0) return d;
   }
   return 0;
-}
-function htmlHash(html) {
-  return hashStr(String(html).replace(/\r\n/g, '\n').trim());
-}
-
-async function ghCheckUpdates(cfg, silent) {
-  if (!cfg.username || !cfg.repo || !cfg.path) {
-    if (!silent) ghStatus('Renseigne au moins GITHUB_USERNAME, GITHUB_REPO et GITHUB_TARGET_PATH.', true);
-    return { skipped: true };
-  }
-  const file = await ghFetchFile(cfg);
-  if (!file) {
-    if (!silent) ghStatus('Fichier introuvable sur GitHub à ce chemin (' + cfg.path + '). Le premier push le créera.', true);
-    return { missing: true };
-  }
-  if (!file.content) {
-    if (!silent) ghStatus('Réponse GitHub sans contenu. Vérifie la branche « ' + cfg.branch + ' ».', true);
-    return { error: true };
-  }
-  const remoteHtml = b64ToUtf8(file.content);
-  const remoteVersion = extractVersion(remoteHtml);
-  const sameContent = htmlHash(remoteHtml) === htmlHash(SOURCE_SNAPSHOT);
-  const newer = remoteVersion ? cmpVer(remoteVersion, APP_VERSION) > 0 : false;
-  const sameVerDifferent = !!remoteVersion && cmpVer(remoteVersion, APP_VERSION) === 0 && !sameContent;
-  /* on n'applique que si la version distante est strictement plus récente :
-     un contenu différent à version égale (sérialisation, retouche locale) ne doit pas
-     provoquer de boucle de rechargement. */
-  const shouldUpdate = newer;
-
-  if (!silent) {
-    if (shouldUpdate) ghStatus('Mise à jour disponible : v' + remoteVersion + ' (locale v' + APP_VERSION + '). Application…', false);
-    else if (sameVerDifferent) ghStatus('v' + APP_VERSION + ' · contenu distant différent mais version identique : non appliqué (incrémente APP_VERSION).', false);
-    else ghStatus('À jour · distante v' + (remoteVersion || '?') + ' · contenu ' + (sameContent ? 'identique' : 'local plus récent'), false);
-  }
-  return { remoteHtml: remoteHtml, remoteVersion: remoteVersion, sameContent: sameContent, newer: newer, drift: sameVerDifferent, shouldUpdate: shouldUpdate };
 }
 
 function applyRemoteUpdate(html, version) {
@@ -4310,99 +5101,243 @@ function checkPendingUpdate() {
   return false;
 }
 
-async function autoCheckGithub() {
-  const cfg = loadGH();
-  if (!cfg.username || !cfg.repo || !cfg.path) return;
+function keyStatus(msg, isErr) {
+  const s = $('#apiStatus');
+  if (!s) return;
+  s.textContent = msg || '';
+  s.classList.toggle('err', !!isErr);
+}
+
+function renderProvGrid() {
+  const grid = $('#provGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  Object.keys(PROVIDERS).forEach(k => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'prov' + (k === keyProvider ? ' on' : '');
+    b.textContent = PROVIDERS[k].label;
+    b.addEventListener('click', () => {
+      keyProvider = k;
+      renderProvGrid();
+      const step = $('#keyStep');
+      if (step) step.hidden = false;
+      const cfg = loadAI();
+      const inp = $('#apiKey');
+      if (inp) inp.value = (cfg.keys && cfg.keys[k]) || (k === cfg.provider ? cfg.key : '') || '';
+      const svc = $('#keyService'); if (svc) svc.textContent = '· ' + PROVIDERS[k].label;
+      const hint = $('#apiKeyHint'); if (hint) hint.textContent = 'Où trouver la clé : ' + PROVIDERS[k].hint;
+      const saved = (cfg.models && cfg.models[k]) || [];
+      fillModelSelect(saved, k === cfg.provider ? cfg.model : (saved[0] || ''));
+      keyStatus('Colle la clé ' + PROVIDERS[k].label + ', puis teste les modèles.');
+    });
+    grid.appendChild(b);
+  });
+}
+
+function fillModelSelect(list, selected) {
+  const sel = $('#apiModelSelect');
+  if (!sel) return;
+  sel.innerHTML = '';
+  if (!list || !list.length) {
+    const o = document.createElement('option');
+    o.value = selected || '';
+    o.textContent = selected ? selected + ' (non testé)' : '— teste ta clé pour remplir la liste —';
+    sel.appendChild(o);
+    return;
+  }
+  list.forEach(m => {
+    const o = document.createElement('option');
+    o.value = m;
+    o.textContent = m;
+    sel.appendChild(o);
+  });
+  if (selected && list.indexOf(selected) >= 0) sel.value = selected;
+}
+
+function refreshKeyUI() {
+  const cfg = loadAI();
+  keyProvider = cfg.provider;
+  renderProvGrid();
+  const step = $('#keyStep');
+  if (step) step.hidden = !keyProvider;
+  if (!keyProvider) return;
+  const pr = PROVIDERS[keyProvider];
+  const inp = $('#apiKey');
+  if (inp) inp.value = (cfg.keys && cfg.keys[keyProvider]) || cfg.key || '';
+  const svc = $('#keyService'); if (svc) svc.textContent = '· ' + pr.label;
+  const hint = $('#apiKeyHint'); if (hint) hint.textContent = 'Où trouver la clé : ' + pr.hint;
+  fillModelSelect(cfg.models[keyProvider] || [], cfg.model);
+  const mh = $('#apiModelHint');
+  if (mh) mh.textContent = cfg.key ? 'Modèle actif : ' + cfg.model : 'Par défaut : ' + pr.defaultModel;
+  keyStatus(cfg.key ? 'Clé active · ' + pr.label : 'Aucune clé : le générateur local obéit déjà.');
+}
+
+function isChatModel(id) {
+  return !/embed|embedding|whisper|tts|dall-e|moderation|audio|realtime|image|vision|transcribe|rerank|guard|safety|ocr|video|music|search-preview/i.test(id);
+}
+
+async function providerModels(pr, key) {
+  if (pr.kind === 'gemini') {
+    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key) + '&pageSize=200', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const j = await res.json();
+    return (j.models || []).filter(m => (m.supportedGenerationMethods || []).indexOf('generateContent') >= 0)
+      .map(m => String(m.name || '').replace(/^models\//, '')).filter(Boolean);
+  }
+  const res = await fetch(pr.base + '/models', { cache: 'no-store', headers: Object.assign({ 'Authorization': 'Bearer ' + key }, pr.extra || {}) });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const j = await res.json();
+  const arr = Array.isArray(j.data) ? j.data : (Array.isArray(j.models) ? j.models : []);
+  return arr.map(m => m && (m.id || m.name)).filter(Boolean);
+}
+
+async function probeModel(pr, key, model) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 12000);
   try {
-    const info = await ghCheckUpdates(cfg, true);
-    if (info && info.shouldUpdate) {
-      applyRemoteUpdate(info.remoteHtml, info.remoteVersion);
+    if (pr.kind === 'gemini') {
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key), {
+        method: 'POST', signal: ctrl.signal, headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Réponds OK' }] }], generationConfig: { maxOutputTokens: 8, temperature: 0 } })
+      });
+      if (!res.ok) return false;
+      const j = await res.json();
+      return !!(j.candidates && j.candidates.length);
     }
+    const res = await fetch(pr.base + '/chat/completions', {
+      method: 'POST', signal: ctrl.signal,
+      headers: Object.assign({ 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key }, pr.extra || {}),
+      body: JSON.stringify({ model: model, messages: [{ role: 'user', content: 'Réponds OK' }], max_tokens: 8, temperature: 0 })
+    });
+    return res.ok;
   } catch (err) {
-    console.warn('[Ghibli GitHub]', err);
-    toast('GitHub injoignable — démarrage en version locale', 'warn', 3600);
+    return false;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
-function wireGH() {
-  const save = $('#btnGhSave');
+function wireKeyUI() {
+  const key = $('#apiKey');
+  let keySaveT = null;
+  if (key) key.addEventListener('input', () => {
+    keyStatus('');
+    clearTimeout(keySaveT);
+    keySaveT = setTimeout(() => {
+      if (!keyProvider) return;
+      const k = key.value.trim();
+      if (!k) return;
+      const cfg = loadAI();
+      cfg.provider = keyProvider;
+      cfg.key = k;
+      cfg.keys = cfg.keys || {};
+      cfg.keys[keyProvider] = k;
+      if (!cfg.model) cfg.model = PROVIDERS[keyProvider].defaultModel;
+      saveAI(cfg);
+      keyStatus('Clé enregistrée automatiquement · ' + PROVIDERS[keyProvider].label);
+    }, 800);
+  });
+
+  const save = $('#btnApiSave');
   if (save) save.addEventListener('click', () => {
-    const cfg = {
-      username: (($('#ghUser') || {}).value || '').trim(),
-      repo: (($('#ghRepo') || {}).value || '').trim(),
-      branch: (($('#ghBranch') || {}).value || 'main').trim(),
-      path: (($('#ghPath') || {}).value || 'index.html').trim(),
-      token: (($('#ghToken') || {}).value || '').trim()
+    if (!keyProvider) { keyStatus('Choisis un service.', true); return; }
+    const k = key ? key.value.trim() : '';
+    const cfg = loadAI();
+    cfg.provider = keyProvider;
+    cfg.key = k;
+    cfg.keys = cfg.keys || {};
+    if (k) cfg.keys[keyProvider] = k; else delete cfg.keys[keyProvider];
+    const sel = $('#apiModelSelect');
+    if (sel && sel.value) cfg.model = sel.value;
+    if (!cfg.model) cfg.model = (cfg.models[keyProvider] || [])[0] || PROVIDERS[keyProvider].defaultModel;
+    saveAI(cfg);
+    const mh = $('#apiModelHint');
+    if (mh) mh.textContent = k ? 'Modèle actif : ' + cfg.model : 'Par défaut : ' + PROVIDERS[keyProvider].defaultModel;
+    keyStatus(k ? 'Clé enregistrée · ' + PROVIDERS[keyProvider].label + ' · ' + cfg.model : 'Pas de clé : le générateur local reste aux commandes.', !k);
+    toast(k ? 'IA divine connectée' : 'Mode local conservé', k ? 'ok' : 'warn');
+  });
+
+  const clr = $('#btnApiClear');
+  if (clr) clr.addEventListener('click', () => {
+    if (!keyProvider) return;
+    const cfg = loadAI();
+    cfg.keys = cfg.keys || {};
+    delete cfg.keys[keyProvider];
+    delete (cfg.models || {})[keyProvider];
+    cfg.key = '';
+    cfg.model = '';
+    saveAI(cfg);
+    if (key) key.value = '';
+    fillModelSelect([], '');
+    keyStatus('Clé effacée. Le générateur local prend le relais.');
+    toast('Clé effacée', 'warn');
+  });
+
+  const sel = $('#apiModelSelect');
+  if (sel) sel.addEventListener('change', () => {
+    if (!keyProvider) return;
+    const cfg = loadAI();
+    cfg.provider = keyProvider;
+    cfg.model = sel.value || PROVIDERS[keyProvider].defaultModel;
+    if (key && key.value.trim()) { cfg.key = key.value.trim(); cfg.keys[keyProvider] = cfg.key; }
+    saveAI(cfg);
+    const mh = $('#apiModelHint');
+    if (mh) mh.textContent = 'Modèle actif : ' + cfg.model;
+    keyStatus('Modèle actif : ' + cfg.model);
+  });
+
+  const test = $('#btnApiTest');
+  if (test) test.addEventListener('click', async () => {
+    if (!keyProvider) { keyStatus('Choisis un service.', true); return; }
+    const k = key ? key.value.trim() : '';
+    if (!k) { keyStatus('Colle une clé d\'abord.', true); return; }
+    const pr = PROVIDERS[keyProvider];
+    test.disabled = true;
+    keyStatus('Lecture des modèles de ' + pr.label + '…');
+    let ids = [];
+    try {
+      ids = await providerModels(pr, k);
+    } catch (err) {
+      keyStatus('Clé refusée ou réseau bloqué : ' + (err && err.message ? err.message : 'erreur'), true);
+      test.disabled = false;
+      return;
+    }
+    const chat = ids.filter(isChatModel).slice(0, 22);
+    if (!chat.length) {
+      keyStatus('Aucun modèle de texte trouvé pour cette clé.', true);
+      test.disabled = false;
+      return;
+    }
+    const ok = [];
+    let done = 0;
+    const queue = chat.slice();
+    const worker = async () => {
+      while (queue.length) {
+        const m = queue.shift();
+        const good = await probeModel(pr, k, m);
+        done++;
+        if (good) ok.push(m);
+        fillModelSelect(ok, ok[0]);
+        keyStatus('Test ' + done + '/' + chat.length + ' · ' + (good ? '✓ ' : '✕ ') + m);
+      }
     };
-    saveGH(cfg);
-    ghStatus(cfg.username && cfg.repo ? 'Paramètres enregistrés.' : 'Paramètres enregistrés — il manque le dépôt.', !(cfg.username && cfg.repo));
-    toast('Configuration GitHub enregistrée', 'ok');
-  });
-
-  const push = $('#btnGhPush');
-  if (push) push.addEventListener('click', async () => {
-    const cfg = loadGH();
-    if (!cfg.username || !cfg.repo || !cfg.path) { ghStatus('Renseigne le pseudo, le dépôt et le chemin cible.', true); return; }
-    if (!cfg.token) { ghStatus('Un GITHUB_TOKEN avec le droit contents:write est nécessaire pour pousser.', true); return; }
-    push.disabled = true;
-    ghStatus('Lecture du fichier distant…');
-    try {
-      let existing = null;
-      try { existing = await ghFetchFile(cfg); } catch (err) { existing = null; }
-      if (existing && existing.content && htmlHash(b64ToUtf8(existing.content)) === htmlHash(SOURCE_SNAPSHOT)) {
-        ghStatus('Le dépôt contient déjà exactement cette version (v' + APP_VERSION + '). Rien à pousser.', false);
-        toast('Déjà à jour sur GitHub', 'warn');
-        push.disabled = false;
-        return;
-      }
-      const body = {
-        message: 'Ghibli God Sandbox v' + APP_VERSION + ' — sauvegarde divine',
-        content: bytesToB64(new TextEncoder().encode(SOURCE_SNAPSHOT)),
-        branch: cfg.branch || 'main'
-      };
-      if (existing && existing.sha) body.sha = existing.sha;
-      ghStatus('Envoi vers ' + cfg.username + '/' + cfg.repo + '…');
-      const res = await fetch(ghContentsUrl(cfg), {
-        method: 'PUT',
-        headers: Object.assign({ 'Content-Type': 'application/json' }, ghHeaders(cfg)),
-        body: JSON.stringify(body)
-      });
-      if (!res.ok) {
-        let detail = '';
-        try { const j = await res.json(); detail = j && j.message ? ' — ' + j.message : ''; } catch (err) {}
-        throw new Error('HTTP ' + res.status + detail);
-      }
-      const out = await res.json();
-      ghStatus('Poussé avec succès · v' + APP_VERSION + ' · ' + (out.commit && out.commit.sha ? out.commit.sha.slice(0, 7) : 'commit ok'), false);
-      toast('Sauvegarde GitHub réussie', 'ok', 3200);
-    } catch (err) {
-      ghStatus('Échec du push : ' + (err && err.message ? err.message : 'erreur réseau'), true);
-      toast('Push GitHub impossible', 'bad', 3200);
-    } finally {
-      push.disabled = false;
-    }
-  });
-
-  const check = $('#btnGhCheck');
-  if (check) check.addEventListener('click', async () => {
-    const cfg = loadGH();
-    check.disabled = true;
-    ghStatus('Interrogation de GitHub…');
-    try {
-      const info = await ghCheckUpdates(cfg, false);
-      if (info && info.shouldUpdate) {
-        applyRemoteUpdate(info.remoteHtml, info.remoteVersion);
-      } else if (info && info.skipped) {
-        ghStatus('Renseigne le pseudo, le dépôt et le chemin cible.', true);
-      } else {
-        toast('Aucune mise à jour à appliquer', 'ok');
-      }
-    } catch (err) {
-      ghStatus('Vérification impossible : ' + (err && err.message ? err.message : 'réseau'), true);
-      toast('Vérification GitHub impossible', 'warn', 3200);
-    } finally {
-      check.disabled = false;
-    }
+    await Promise.all([worker(), worker(), worker()]);
+    const cfg = loadAI();
+    cfg.provider = keyProvider;
+    cfg.key = k;
+    cfg.keys = cfg.keys || {};
+    cfg.keys[keyProvider] = k;
+    cfg.models = cfg.models || {};
+    cfg.models[keyProvider] = ok.slice();
+    if (ok.length) cfg.model = ok[0];
+    saveAI(cfg);
+    fillModelSelect(ok, cfg.model);
+    const mh = $('#apiModelHint');
+    if (mh) mh.textContent = ok.length ? 'Modèle actif : ' + cfg.model : 'Aucun modèle validé.';
+    keyStatus(ok.length ? ok.length + ' modèle(s) répondent. Choisis-en un dans la liste.' : 'Aucun modèle ne répond. Vérifie la clé et le service.', !ok.length);
+    toast(ok.length ? ok.length + ' modèles disponibles' : 'Aucun modèle disponible', ok.length ? 'ok' : 'bad');
+    test.disabled = false;
   });
 }
 
@@ -4459,10 +5394,8 @@ function wireUI() {
 
   const bc = $('#btnClear');
   if (bc) bc.addEventListener('click', clearScene);
-  const ba = $('#btnApi');
-  if (ba) ba.addEventListener('click', () => { refreshAIUI(); openModal('apiModal'); });
-  const bg = $('#btnGh');
-  if (bg) bg.addEventListener('click', () => { refreshGHUI(); ghStatus('Paramètres actuels'); openModal('ghModal'); });
+  const bk = $('#btnKey');
+  if (bk) bk.addEventListener('click', () => { refreshKeyUI(); openModal('keyModal'); });
 
   $$('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
   $$('.modal-wrap').forEach(m => m.addEventListener('click', ev => { if (ev.target === m) m.classList.remove('on'); }));
@@ -4493,8 +5426,8 @@ function wireUI() {
     }
   });
 
-  wireAI();
-  wireGH();
+  wireKeyUI();
+  wireUpdateBar();
 }
 
 function ev_stop(el) {
@@ -4511,6 +5444,7 @@ function drawWorldScene(t) {
   if (sh > 0.15) ctx.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
 
   skyGradient(ctx);
+  drawStars(ctx, t);
   drawSun(ctx, t);
   drawClouds(ctx, t, false);
   if (bgDirty) rebuildBackground();
@@ -4535,6 +5469,7 @@ function drawWorldScene(t) {
   drawWindStreaks(ctx, t);
   drawParticles(ctx);
   drawPollen(ctx, t);
+  drawWeather(ctx, t);
   drawForeground(ctx, t);
 
   for (const e of sorted) drawSpawnRing(ctx, e);
@@ -4557,6 +5492,7 @@ function loop(now) {
   sim.t += dt;
   updateEntities(dt);
   updateEffects(dt);
+  updateAbilities(dt);
   drawWorldScene(sim.t);
   updateHud(raw);
   requestAnimationFrame(loop);
@@ -4577,12 +5513,15 @@ function boot() {
   renderJournal();
   spawnAmbience();
   wireUI();
-  refreshAIUI();
-  refreshGHUI();
+  refreshKeyUI();
 
   requestAnimationFrame(loop);
 
-  setTimeout(() => { autoCheckGithub(); }, 1400);
+  setTimeout(() => {
+    let skip = false;
+    try { skip = sessionStorage.getItem('ghibli.updSkip') === APP_VERSION; } catch (err) {}
+    if (!skip) checkRemoteUpdate();
+  }, 1600);
 
   /* clin d'œil de bienvenue */
   setTimeout(() => {
