@@ -299,7 +299,7 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
         </svg>
       </span>
       <div class="brand-text">
-        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.3.1</span></span></h1>
+        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.3.2</span></span></h1>
         <p><span id="paletteLabel">Prairie du Vent</span> · <span id="countLabel">0 créature</span></p>
       </div>
     </div>
@@ -414,7 +414,7 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
 /* ============================================================
    0. VERSION, INSTANTANÉ DE LA SOURCE (auto-update GitHub)
    ============================================================ */
-const APP_VERSION = '1.3.1';
+const APP_VERSION = '1.3.2';
 
 const TAU = Math.PI * 2;
 const $  = (s, r = document) => r.querySelector(s);
@@ -4842,7 +4842,14 @@ function actionLabel(plan) {
     if (a.type === 'kill') return 'Châtiment divin';
     if (a.type === 'clear') return 'Scène vide';
     if (a.type === 'sky') return 'Ciel remodelé';
-    if (a.type === 'weather') return 'Météo : ' + a.weather;
+    if (a.type === 'weather') {
+      if (a.color) {
+        const c = String(a.color).toLowerCase();
+        const tintName = c === '#7bd44a' ? 'verte' : c === '#b0303a' ? 'de sang' : c === '#f6ae2d' ? 'dorée' : c === '#ff5a1f' ? 'de lave' : c === '#3a3a44' ? 'noire' : c === '#f2a9a0' ? 'rose' : c === '#5fa8d3' ? 'bleue' : '';
+        return 'Météo : ' + a.weather + (tintName ? ' ' + tintName : '');
+      }
+      return 'Météo : ' + a.weather;
+    }
     if (a.type === 'ability') return 'Pouvoir : ' + a.ability;
     if (a.type === 'behavior') return 'Comportement : ' + a.behavior;
     if (a.type === 'environment') return 'Lois du monde';
