@@ -299,7 +299,7 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
         </svg>
       </span>
       <div class="brand-text">
-        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.2.3</span></span></h1>
+        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.3.0</span></span></h1>
         <p><span id="paletteLabel">Prairie du Vent</span> · <span id="countLabel">0 créature</span></p>
       </div>
     </div>
@@ -414,7 +414,7 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
 /* ============================================================
    0. VERSION, INSTANTANÉ DE LA SOURCE (auto-update GitHub)
    ============================================================ */
-const APP_VERSION = '1.2.3';
+const APP_VERSION = '1.3.0';
 
 const TAU = Math.PI * 2;
 const $  = (s, r = document) => r.querySelector(s);
@@ -610,7 +610,7 @@ const SKY_PRESETS = {
   void:  { grad: ['#05030C', '#120A22', '#1C1030'], stars: 1, body: 'none', dark: 0.7 }
 };
 const sky = { mode: null, grad: null, stars: 0, body: null, face: null, mouth: null, color: null, scale: 1, x: null, y: null, dark: 0 };
-const weather = { kind: 'clear', intensity: 1 };
+const weather = { kind: 'clear', intensity: 1, color: null };
 
 function setSky(o) {
   o = o || {};
@@ -643,10 +643,11 @@ function setSky(o) {
   bgDirty = true;
 }
 
-function setWeather(kind, intensity) {
+function setWeather(kind, intensity, color) {
   kind = String(kind || 'clear');
   weather.kind = WEATHER_KINDS.indexOf(kind) >= 0 ? kind : 'clear';
   weather.intensity = clamp(num(intensity, 1), 0.2, 2.2);
+  weather.color = weather.kind !== 'clear' && isColorStr(color) ? color : null;
   return weather.kind;
 }
 
@@ -919,6 +920,7 @@ function drawWeather(c, t) {
   if (kind === 'clear') return;
   const f = weather.intensity;
   const wet = kind === 'rain' || kind === 'storm';
+  const tint = weather.color ? safeColor(weather.color, null) : null;
   const n = Math.round((wet ? 110 : kind === 'snow' ? 70 : 55) * f);
   c.save();
   if (kind === 'fog') {
@@ -926,7 +928,7 @@ function drawWeather(c, t) {
       const x = ((t * (8 + i * 4) + i * W * 0.27) % (W + 320)) - 160;
       const y = H * (0.3 + i * 0.12) + Math.sin(t * 0.3 + i) * 8;
       const g = c.createRadialGradient(x, y, 10, x, y, 190 * f);
-      g.addColorStop(0, 'rgba(255,255,255,.20)');
+      g.addColorStop(0, tint ? alphaOf(tint, 0.24) : 'rgba(255,255,255,.20)');
       g.addColorStop(1, 'rgba(255,255,255,0)');
       c.fillStyle = g;
       c.beginPath(); c.ellipse(x, y, 210 * f, 70 * f, 0, 0, TAU); c.fill();
@@ -952,20 +954,26 @@ function drawWeather(c, t) {
       y = ((sy * (H + 80) + t * vy) % (H + 80)) - 40;
     }
     if (wet) {
-      c.strokeStyle = alphaOf('#DCEBEE', 0.5 + (i % 3) * 0.08);
-      c.lineWidth = 1.4;
+      const dropCol = tint || '#DCEBEE';
+      if (tint) {
+        c.strokeStyle = alphaOf(dropCol, 0.16);
+        c.lineWidth = 4.6;
+        c.beginPath(); c.moveTo(x, y); c.lineTo(x - 4, y + 16 + (i % 3) * 6); c.stroke();
+      }
+      c.strokeStyle = alphaOf(dropCol, tint ? 0.66 + (i % 3) * 0.09 : 0.5 + (i % 3) * 0.08);
+      c.lineWidth = tint ? 1.8 : 1.4;
       c.beginPath(); c.moveTo(x, y); c.lineTo(x - 4, y + 16 + (i % 3) * 6); c.stroke();
     } else if (kind === 'snow') {
-      c.fillStyle = alphaOf('#FFFFFF', 0.8);
+      c.fillStyle = alphaOf(tint || '#FFFFFF', 0.8);
       c.beginPath(); c.arc(x + drift * 0.3, y, 1.4 + (i % 4) * 0.55, 0, TAU); c.fill();
     } else if (kind === 'petals') {
       c.save(); c.translate(x, y); c.rotate(t * 1.6 + i);
-      c.fillStyle = alphaOf(i % 3 ? '#F2A9A0' : '#FFF8EB', 0.85);
+      c.fillStyle = alphaOf(tint || (i % 3 ? '#F2A9A0' : '#FFF8EB'), 0.85);
       c.beginPath(); c.ellipse(0, 0, 4.2, 2.4, 0, 0, TAU); c.fill();
       c.lineWidth = 1; c.strokeStyle = alphaOf('#2A2333', 0.35); c.stroke(); c.restore();
     } else if (kind === 'leaves') {
       c.save(); c.translate(x, y); c.rotate(t * 2.4 + i);
-      c.fillStyle = alphaOf(i % 2 ? P.accent : P.hill[1], 0.85);
+      c.fillStyle = alphaOf(tint || (i % 2 ? P.accent : P.hill[1]), 0.85);
       c.beginPath(); c.ellipse(0, 0, 5, 2.6, 0, 0, TAU); c.fill();
       c.lineWidth = 1.1; c.strokeStyle = alphaOf(P.ink, 0.45); c.stroke(); c.restore();
     } else if (kind === 'fireflies') {
@@ -975,11 +983,17 @@ function drawWeather(c, t) {
       c.fillStyle = alphaOf('#FFF6A8', a);
       c.beginPath(); c.arc(x, y, 2.2, 0, TAU); c.fill();
     } else if (kind === 'embers') {
-      c.fillStyle = alphaOf(i % 2 ? '#F6AE2D' : '#D9622B', 0.5 + (i % 5) * 0.09);
+      c.fillStyle = alphaOf(tint || (i % 2 ? '#F6AE2D' : '#D9622B'), 0.5 + (i % 5) * 0.09);
       c.beginPath(); c.arc(x, y, 1.6 + (i % 3) * 0.8, 0, TAU); c.fill();
     }
   }
   c.restore();
+  if (tint && (wet || kind === 'fog' || kind === 'embers')) {
+    c.save();
+    c.fillStyle = alphaOf(tint, wet ? 0.055 : 0.08);
+    c.fillRect(0, 0, W, H);
+    c.restore();
+  }
 }
 
 /* Nuages : sprites pré-calculés (union de puffs + contour unique) */
@@ -1537,6 +1551,24 @@ function inkWidth(w, h) {
   return clamp(Math.min(Math.abs(w), Math.abs(h)) * 0.062, 1.7, 3.5);
 }
 
+/* Points de polygone : accepte -50..50 (centre), 0..100 (coin haut-gauche) ou pixels. */
+function polyPoints(list) {
+  if (!Array.isArray(list)) return null;
+  const raw = list.filter(p => Array.isArray(p) && p.length >= 2).slice(0, 24).map(p => [num(p[0], 0), num(p[1], 0)]);
+  if (raw.length < 3) return null;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, maxAbs = 0;
+  for (const p of raw) {
+    minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
+    minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+    maxAbs = Math.max(maxAbs, Math.abs(p[0]), Math.abs(p[1]));
+  }
+  if (maxX - minX < 0.5 && maxY - minY < 0.5) return null;
+  if (maxAbs <= 1.2) return raw.map(p => [p[0] * 50, p[1] * 50]);
+  if (minX >= -0.5 && (maxX > 55 || maxY > 55) && maxX <= 100.5 && maxY <= 100.5) return raw.map(p => [p[0] - 50, p[1] - 50]);
+  if (maxAbs > 70) return raw.map(p => [p[0] * 50 / maxAbs, p[1] * 50 / maxAbs]);
+  return raw;
+}
+
 function basePath(c, L) {
   const x = L.x || 0, y = L.y || 0;
   const w = Math.max(2, Math.abs(L.w || 10));
@@ -1546,10 +1578,11 @@ function basePath(c, L) {
       c.beginPath(); c.arc(x, y, Math.min(w, h) / 2, 0, TAU); break;
     case 'ellipse':
       c.beginPath(); c.ellipse(x, y, w / 2, h / 2, 0, 0, TAU); break;
-    case 'polygon':
-      if (Array.isArray(L.pts) && L.pts.length > 2) {
+    case 'polygon': {
+      const pp = polyPoints(L.pts);
+      if (pp) {
         c.beginPath();
-        L.pts.forEach((p, i) => {
+        pp.forEach((p, i) => {
           const px = x + p[0] * (w / 100), py = y + p[1] * (h / 100);
           if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
         });
@@ -1558,6 +1591,7 @@ function basePath(c, L) {
         polyPath(c, x, y, w, h, L.sides || 3, L.rot);
       }
       break;
+    }
     case 'star':
       starPath(c, x, y, w, h, L.sides || 5); break;
     default:
@@ -3821,6 +3855,21 @@ const COLOR_WORDS = {
   blanc: '#FFF8EB', orange: '#D9622B'
 };
 
+function weatherTint(n) {
+  const list = [
+    [/acide|toxique|corrosif|venin/, '#7BD44A'],
+    [/sang|sanglante?/, '#B0303A'],
+    [/\bor\b|doree?|dorer/, '#F6AE2D'],
+    [/lave|magma|volcan/, '#FF5A1F'],
+    [/noire?|cendre|charbon/, '#3A3A44'],
+    [/rose|bonbon/, '#F2A9A0'],
+    [/violet|pourpre/, '#9B6BD6'],
+    [/\bbleu/, '#5FA8D3']
+  ];
+  for (const it of list) if (it[0].test(n)) return it[1];
+  return null;
+}
+
 function countIn(n, d) {
   const m = n.match(/\b(\d{1,2})\b/);
   if (m) return clamp(parseInt(m[1], 10) || d, 1, 12);
@@ -3906,7 +3955,13 @@ function composeGodLocal(n, prompt) {
     else if (/braises?|cendres/.test(n)) wk = 'embers';
     else if (/(mets?|met|allume|fais) (le |du |un )?feu\b|en feu|incendie|flammes?/.test(n)) wk = 'embers';
     else if (/orage|tempete/.test(n)) wk = 'storm';
-    if (wk) acts.push({ type: 'weather', weather: wk, intensity: /forte?|grosse?|enorme|tempete/.test(n) ? 1.7 : 1 });
+    if (!wk && /lave|magma/.test(n) && /pluie|tombe|pleut/.test(n)) wk = 'embers';
+    if (wk) {
+      const tint = weatherTint(n);
+      const wa = { type: 'weather', weather: wk, intensity: /forte?|grosse?|enorme|tempete/.test(n) ? 1.7 : 1 };
+      if (tint) wa.color = tint;
+      acts.push(wa);
+    }
   }
   if (/(beau temps|ciel (degage|clair)|arrete la pluie|stop la pluie|plus de pluie|retour au beau)/.test(n)) {
     acts.push({ type: 'weather', weather: 'clear', intensity: 1 });
@@ -4095,6 +4150,22 @@ function composeLocal(prompt) {
     const base = plan.entities[0];
     for (let i = 1; i < Math.min(12, spawnCount); i++) plan.entities.push(JSON.parse(JSON.stringify(base)));
   }
+  /* commandes composées : « trois chats et un dragon » */
+  if (plan.entities.length > 1) {
+    const KEYS = [['chat', /\bchats?\b/], ['dragon', /\bdragons?\b/], ['chien', /\bchiens?\b/], ['maison', /\bmaisons?\b/], ['chateau', /\bchateaux?\b/], ['arbre', /\barbres?\b/], ['obama', /obama/], ['tracteur', /tracteur/]];
+    const parts = n.split(/\s+et\s+|\s*,\s*|\s+puis\s+/).filter(s => s.trim().length > 3);
+    for (const part of parts) {
+      const c = countIn(part, 1);
+      if (c < 2) continue;
+      for (const kv of KEYS) {
+        if (!kv[1].test(part)) continue;
+        const matched = plan.entities.filter(e => kv[1].test(normFR(e.name)));
+        if (!matched.length) continue;
+        for (let i = matched.length; i < Math.min(12, c); i++) plan.entities.push(JSON.parse(JSON.stringify(matched[0])));
+        break;
+      }
+    }
+  }
 
   /* si une commande d'effet contient aussi une créature connue, on la garde */
   if (!plan.narration) plan.narration = pick(NARR_SPAWN);
@@ -4161,7 +4232,7 @@ SYSTEM_PROMPT = [
   'Format : {"narration":"max 110 caractères, drôle et poétique","actions":[...]}',
   'Une action = un ordre, exécuté dans l ordre du tableau. Tu peux en mettre jusqu à 12.',
   'Actions disponibles :',
-  '{"type":"spawn","entity":{...}} : 1 à 4 nouvelles créatures (schéma plus bas).',
+  '{"type":"spawn","entity":{...},"count":1-8} : nouvelles créatures ; count = nombre de copies identiques.',
   '{"type":"effect","effect":"lightning_bolt|shockwave|wind_tempest|meteor_drop|sparkle_rain|explosion","count":1-12,"target":"center|random|entities|all|<nom exact>","power":1-10,"color":"#hex"}',
   '{"type":"kill","target":"all|<nom exact>"} : détruit les entités demandées.',
   '{"type":"clear"} : vide toute la scène.',
@@ -4170,7 +4241,7 @@ SYSTEM_PROMPT = [
   '{"type":"modify","target":"all|<nom exact>","name":"nouveau nom","scale":0.3-2.2,"speed":0-300,"color":"#hex","freeze":secondes,"flip":true,"fly":true}',
   '{"type":"say","target":"all|<nom exact>","text":"..."}',
   '{"type":"sky","mode":"day|dawn|dusk|night|storm|void","body":"sun|moon|none","face":"smile|star_eyes|wink|angry|sleepy|none","mouth":"smile|grin|flat|none","stars":0-1,"scale":0.5-2.6,"color":"#hex","x":0.05-0.95,"y":0.05-0.85}',
-  '{"type":"weather","weather":"clear|rain|snow|storm|petals|fog|leaves|fireflies|embers","intensity":0.2-2}',
+  '{"type":"weather","weather":"clear|rain|snow|storm|petals|fog|leaves|fireflies|embers","intensity":0.2-2,"color":"#hex"} : color teinte la pluie, la neige, le brouillard ou les braises.',
   '{"type":"palette","palette":"meadow|dusk|moss"} : change tout l environnement visuel.',
   '{"type":"environment","gravity":-2.5-3,"wind":-25-25,"timeScale":0.2-2.4,"duration":3-40}',
   '{"type":"move","target":"all|<nom exact>","x":0.05-0.95,"y":0.3-0.9}',
@@ -4190,6 +4261,10 @@ SYSTEM_PROMPT = [
   'x,y relatifs au centre (y négatif = haut). Interdit : une forme nue. Multi-couches, shade plus sombre que fill.',
   'Couleurs : #6AB04C #3B7A57 #F6AE2D #D9622B #A46B43 #FFF8EB #BEE9E8 #5FA8D3 #C9C2DF #D62828 #3DCCC7.',
   'speechLines : 2 à 3 répliques courtes (max 80 caractères).',
+  'POLYGONES : "pts" = liste ordonnée de points [[x,y],...] en pourcentage de w et h, de -50 à 50, centre 0,0, y négatif vers le haut. Exemple de triangle qui pointe vers le haut : [[0,-50],[46,40],[-46,40]]. Les points ne se croisent pas et ferment la forme. Sans pts, "sides" (3-12) + "rot" donnent un polygone régulier (rot -1.57 = pointe en haut).',
+  'OBÉISSANCE LITTÉRALE : chaque adjectif, couleur et détail de la commande doit apparaître dans le plan. Ne remplace jamais un phénomène demandé par un phénomène générique.',
+  'QUALIFICATIFS => PARAMÈTRES : pluie d acide/toxique => weather rain color #7BD44A (vert acide) ; pluie de sang => rain #B0303A ; pluie d or => rain #F6AE2D ; pluie de lave ou de feu => embers #FF5A1F ; neige noire ou de cendres => snow #3A3A44 ; pluie rose => rain #F2A9A0 ; pluie bleue => rain #5FA8D3 ; feu bleu => ability fire + modify color #5FA8D3.',
+  'DÉCOMPOSITION : une commande complexe => plusieurs actions (max 12) et plusieurs spawns. Chaque entité distincte a son propre spawn. Pour N copies identiques, mets "count":N.',
   'Si la commande ne demande que du ciel, de la météo ou une capacité, laisse actions avec ces seules actions.'
 ].join('\n');
 
@@ -4263,7 +4338,7 @@ function sanitizeAction(raw) {
   const type = String(raw.type || '').toLowerCase();
   const color = isColorStr(raw.color) ? raw.color : null;
   const target = typeof raw.target === 'string' ? raw.target.slice(0, 40) : 'all';
-  if (type === 'spawn') return { type: 'spawn', entity: sanitizeEntity(raw.entity || raw) };
+  if (type === 'spawn') return { type: 'spawn', entity: sanitizeEntity(raw.entity || raw), count: clamp(Math.round(num(raw.count, 1)), 1, 8) };
   if (type === 'effect') {
     const kinds = ['lightning_bolt', 'shockwave', 'wind_tempest', 'meteor_drop', 'sparkle_rain', 'explosion'];
     const k = String(raw.effect || raw.effectType || '');
@@ -4307,7 +4382,9 @@ function sanitizeAction(raw) {
   }
   if (type === 'weather') {
     const k = String(raw.weather || '').toLowerCase();
-    return { type: 'weather', weather: WEATHER_KINDS.indexOf(k) >= 0 ? k : 'clear', intensity: clamp(num(raw.intensity, 1), 0.2, 2.2) };
+    const o = { type: 'weather', weather: WEATHER_KINDS.indexOf(k) >= 0 ? k : 'clear', intensity: clamp(num(raw.intensity, 1), 0.2, 2.2) };
+    if (color) o.color = color;
+    return o;
   }
   if (type === 'palette') {
     const k = String(raw.palette || 'meadow');
@@ -4465,18 +4542,18 @@ function sanitizePlan(raw, prompt) {
 }
 
 function entityContext() {
-  if (!entities.length) return 'aucune entité pour le moment.';
-  return entities.slice(-14).map(e => e.name + (e.ability ? ' [pouvoir:' + e.ability + ']' : '') + (e.special ? ' [comportement:' + e.special.kind + ']' : '')).join(' · ');
+  const world = 'ciel ' + (sky.mode || (sky.grad ? 'personnalisé' : 'jour')) + ', météo ' + weather.kind + (weather.color ? ' (' + weather.color + ')' : '') + ', ' + entities.length + ' entités. ';
+  if (!entities.length) return world + 'aucune entité pour le moment.';
+  return world + entities.slice(-14).map(e => e.name + (e.ability ? ' [pouvoir:' + e.ability + ']' : '') + (e.special ? ' [comportement:' + e.special.kind + ']' : '')).join(' · ');
 }
 
-async function callAI(prompt) {
+async function aiRequest(prompt, extra, budget) {
   const cfg = loadAI();
   if (!cfg.key) throw new Error('no-key');
   const pr = PROVIDERS[cfg.provider] || PROVIDERS.gemini;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 30000);
-  const t0 = performance.now();
-  const userMsg = 'Monde actuel : ' + entityContext() + '\nCommande divine : ' + prompt + '\nRéponds uniquement par le JSON strict.';
+  const timer = setTimeout(() => controller.abort(), budget || 22000);
+  const userMsg = 'Monde actuel : ' + entityContext() + '\nCommande divine : ' + prompt + (extra || '') + '\nRéponds uniquement par le JSON strict.';
   try {
     let text = '';
     if (pr.kind === 'gemini') {
@@ -4489,7 +4566,7 @@ async function callAI(prompt) {
         body: JSON.stringify({
           systemInstruction: { role: 'system', parts: [{ text: SYSTEM_PROMPT }] },
           contents: [{ role: 'user', parts: [{ text: userMsg }] }],
-          generationConfig: { temperature: 0.9, topP: 0.95, maxOutputTokens: 3200, responseMimeType: 'application/json' }
+          generationConfig: { temperature: 0.9, topP: 0.95, maxOutputTokens: 4096, responseMimeType: 'application/json' }
         })
       });
       if (!res.ok) throw new Error('Google AI HTTP ' + res.status);
@@ -4500,7 +4577,7 @@ async function callAI(prompt) {
       const body = {
         model: cfg.model || pr.defaultModel,
         temperature: 0.9,
-        max_tokens: 2800,
+        max_tokens: 4096,
         messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: userMsg }]
       };
       if (cfg.provider === 'groq' || cfg.provider === 'openai' || cfg.provider === 'mistral' || cfg.provider === 'deepseek') body.response_format = { type: 'json_object' };
@@ -4511,12 +4588,53 @@ async function callAI(prompt) {
       if (j && j.error) throw new Error(j.error.message || 'erreur du service');
       text = (j.choices && j.choices[0] && j.choices[0].message) ? j.choices[0].message.content : '';
     }
-    const plan = parsePlanText(text, prompt);
-    plan.meta = { source: 'ai', label: pr.label, ms: Math.round(performance.now() - t0) };
-    return plan;
+    return text;
   } finally {
     clearTimeout(timer);
   }
+}
+
+function countClauses(prompt) {
+  const parts = String(prompt || '').split(/\s+et\s+|\s*,\s*|\s*;\s*|\s+puis\s+|\s+ensuite\s+/).map(s => s.trim()).filter(s => s.length > 5);
+  return clamp(parts.length, 1, 6);
+}
+
+/* Jusqu à 3 requêtes : plan, réparation du JSON, puis complément des demandes manquantes. */
+async function callAI(prompt) {
+  const cfg = loadAI();
+  const pr = PROVIDERS[cfg.provider] || PROVIDERS.gemini;
+  const t0 = performance.now();
+  let passes = 1;
+  let text = await aiRequest(prompt, '', 22000);
+  let plan;
+  try {
+    plan = parsePlanText(text, prompt);
+  } catch (err) {
+    passes++;
+    const feedback = '\n\nTA RÉPONSE PRÉCÉDENTE ÉTAIT INVALIDE (' + String((err && err.message) || 'JSON').slice(0, 60) + '). Corrige et renvoie UNIQUEMENT le JSON complet et valide, sans texte autour.';
+    text = await aiRequest(prompt, feedback, 18000);
+    plan = parsePlanText(text, prompt);
+  }
+  const clauses = countClauses(prompt);
+  if (clauses >= 2 && plan.actions.length < Math.min(4, clauses)) {
+    const done = plan.actions.map(a => a.type + (a.effect ? ':' + a.effect : '') + (a.weather ? ':' + a.weather : '') + (a.name ? ':' + a.name : '')).join(', ');
+    const ask = '\n\nCette commande contient ' + clauses + ' demandes distinctes. Actions déjà prévues : ' + (done || 'aucune') + '. Renvoie UNIQUEMENT un JSON {"narration":"...","actions":[...]} avec les actions QUI MANQUENT, sans répéter celles ci-dessus.';
+    try {
+      passes++;
+      const more = await aiRequest(prompt, ask, 18000);
+      const p2 = parsePlanText(more, prompt);
+      const seen = new Set(plan.actions.map(a => JSON.stringify(a)));
+      for (const a of p2.actions) {
+        const k = JSON.stringify(a);
+        if (seen.has(k) || plan.actions.length >= 16) continue;
+        seen.add(k);
+        plan.actions.push(a);
+      }
+      if (!plan.narration && p2.narration) plan.narration = p2.narration;
+    } catch (err) { console.warn('[Ghibli IA] complément ignoré', err); }
+  }
+  plan.meta = { source: 'ai', label: pr.label, ms: Math.round(performance.now() - t0), passes: passes };
+  return plan;
 }
 
 /* ============================================================
@@ -4598,11 +4716,17 @@ function runAction(a) {
   if (a.type === 'spawn') {
     const def = a.entity;
     if (!def) return null;
-    const e = addEntity(def, { x: bestSpawnX(def.width) });
-    if (!e.speechLines.length) e.speechLines = ['Je suis là.', 'Merci, seigneur.'];
-    e.speakTimer = 1.6;
-    e.flash = 1;
-    return { created: e };
+    const n = clamp(Math.round(num(a.count, 1)), 1, 8);
+    const made = [];
+    for (let i = 0; i < n; i++) {
+      const x = n === 1 ? bestSpawnX(def.width) : clamp(W * (0.18 + 0.64 * (i / (n - 1))) + rnd(10, -10), 40, W - 40);
+      const e = addEntity(def, { x: x });
+      if (!e.speechLines.length) e.speechLines = ['Je suis là.', 'Merci, seigneur.'];
+      e.speakTimer = 1.6 + i * 0.18;
+      e.flash = 1;
+      made.push(e);
+    }
+    return { created: made };
   }
   if (a.type === 'effect') {
     const n = clamp(Math.round(num(a.count, 1)), 1, 12);
@@ -4647,7 +4771,7 @@ function runAction(a) {
   }
   if (a.type === 'say') { namedEntities(a.target).forEach(e => speak(e, a.text)); return null; }
   if (a.type === 'sky') { setSky(a); return null; }
-  if (a.type === 'weather') { setWeather(a.weather, a.intensity); return null; }
+  if (a.type === 'weather') { setWeather(a.weather, a.intensity, a.color); return null; }
   if (a.type === 'palette') { setPalette(a.palette); return null; }
   if (a.type === 'environment') {
     const wm = {};
@@ -4712,7 +4836,7 @@ function applyPlan(plan, meta) {
   for (const a of actions) {
     try {
       const info = runAction(a);
-      if (info && info.created) created.push(info.created);
+      if (info && info.created) { if (Array.isArray(info.created)) created.push(...info.created); else created.push(info.created); }
     } catch (err) { console.warn('[Ghibli action]', a, err); }
   }
   const wm = plan.worldModifiers || {};
