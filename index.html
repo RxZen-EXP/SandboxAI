@@ -299,7 +299,7 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
         </svg>
       </span>
       <div class="brand-text">
-        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.3.0</span></span></h1>
+        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.3.1</span></span></h1>
         <p><span id="paletteLabel">Prairie du Vent</span> · <span id="countLabel">0 créature</span></p>
       </div>
     </div>
@@ -414,7 +414,7 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
 /* ============================================================
    0. VERSION, INSTANTANÉ DE LA SOURCE (auto-update GitHub)
    ============================================================ */
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.3.1';
 
 const TAU = Math.PI * 2;
 const $  = (s, r = document) => r.querySelector(s);
@@ -1552,6 +1552,30 @@ function inkWidth(w, h) {
 }
 
 /* Points de polygone : accepte -50..50 (centre), 0..100 (coin haut-gauche) ou pixels. */
+function segCross(a, b, c, d) {
+  const det = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0]);
+  if (Math.abs(det) < 1e-9) return false;
+  const t = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / det;
+  const u = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / det;
+  return t > 0.002 && t < 0.998 && u > 0.002 && u < 0.998;
+}
+function polySimple(pts) {
+  const n = pts.length;
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 2; j < n; j++) {
+      if (i === 0 && j === n - 1) continue;
+      if (segCross(pts[i], pts[(i + 1) % n], pts[j], pts[(j + 1) % n])) return false;
+    }
+  }
+  return true;
+}
+/* Si les points se croisent, on les remet dans l ordre autour du centre. */
+function polyOrder(pts) {
+  if (polySimple(pts)) return pts;
+  const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+  const cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+  return pts.slice().sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));
+}
 function polyPoints(list) {
   if (!Array.isArray(list)) return null;
   const raw = list.filter(p => Array.isArray(p) && p.length >= 2).slice(0, 24).map(p => [num(p[0], 0), num(p[1], 0)]);
@@ -1563,10 +1587,11 @@ function polyPoints(list) {
     maxAbs = Math.max(maxAbs, Math.abs(p[0]), Math.abs(p[1]));
   }
   if (maxX - minX < 0.5 && maxY - minY < 0.5) return null;
-  if (maxAbs <= 1.2) return raw.map(p => [p[0] * 50, p[1] * 50]);
-  if (minX >= -0.5 && (maxX > 55 || maxY > 55) && maxX <= 100.5 && maxY <= 100.5) return raw.map(p => [p[0] - 50, p[1] - 50]);
-  if (maxAbs > 70) return raw.map(p => [p[0] * 50 / maxAbs, p[1] * 50 / maxAbs]);
-  return raw;
+  let out = raw;
+  if (maxAbs <= 1.2) out = raw.map(p => [p[0] * 50, p[1] * 50]);
+  else if (minX >= -0.5 && (maxX > 55 || maxY > 55) && maxX <= 100.5 && maxY <= 100.5) out = raw.map(p => [p[0] - 50, p[1] - 50]);
+  else if (maxAbs > 70) out = raw.map(p => [p[0] * 50 / maxAbs, p[1] * 50 / maxAbs]);
+  return polyOrder(out);
 }
 
 function basePath(c, L) {
@@ -4500,7 +4525,7 @@ function sanitizePlan(raw, prompt) {
   };
 
   if (Array.isArray(raw.actions)) {
-    for (const a of raw.actions.slice(0, 12)) {
+    for (const a of raw.actions.slice(0, 16)) {
       const s = sanitizeAction(a);
       if (s) out.actions.push(s);
     }
@@ -4595,8 +4620,12 @@ async function aiRequest(prompt, extra, budget) {
 }
 
 function countClauses(prompt) {
-  const parts = String(prompt || '').split(/\s+et\s+|\s*,\s*|\s*;\s*|\s+puis\s+|\s+ensuite\s+/).map(s => s.trim()).filter(s => s.length > 5);
-  return clamp(parts.length, 1, 6);
+  const n = normFR(prompt);
+  const parts = String(n || '').split(/\s+et\s+|\s*,\s*|\s*;\s*|\s+puis\s+|\s+ensuite\s+/).map(s => s.trim()).filter(s => s.length > 5);
+  const CMD = /(ajoute|cree|fais|met|mets|tue|supprime|renomme|transforme|change|donne|invoque|envoie|lance|active|desactive|deplace|duplique|clone|soigne|gele|brule|retire|enleve|remplace)/;
+  const SUBJ = /(chat|chien|dragon|maison|chateau|arbre|soleil|lune|etoile|pluie|neige|orage|brouillard|feu|nuit|jour|ciel|gravite|monde|tout|toutes|tous|obama|tracteur|nuage|montagne|ocean|volcan|zombie|robot|vaisseau|monstre|vivant|ville)/;
+  const cmds = parts.filter(p => CMD.test(p) || SUBJ.test(p));
+  return clamp(cmds.length, 1, 6);
 }
 
 /* Jusqu à 3 requêtes : plan, réparation du JSON, puis complément des demandes manquantes. */
