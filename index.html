@@ -299,7 +299,7 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
         </svg>
       </span>
       <div class="brand-text">
-        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.5.1</span></span></h1>
+        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.5.2</span></span></h1>
         <p><span id="paletteLabel">Prairie du Vent</span> · <span id="countLabel">0 créature</span></p>
       </div>
     </div>
@@ -414,7 +414,7 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
 /* ============================================================
    0. VERSION, INSTANTANÉ DE LA SOURCE (auto-update GitHub)
    ============================================================ */
-const APP_VERSION = '1.5.1';
+const APP_VERSION = '1.5.2';
 
 const TAU = Math.PI * 2;
 const $  = (s, r = document) => r.querySelector(s);
@@ -4093,7 +4093,7 @@ function composeGodLocal(n, prompt) {
   const wantMeteor = /meteore|meteorite|asteroide/.test(n);
   const wantSpark = /paillette|etincelle|feu d artifice|pluie d or/.test(n);
   const wantBoom = /explosion|explose|onde de choc|bombe/.test(n);
-  const wantWind = /tempete de vent|ouragan|bourrasque|tornade|vent fort/.test(n);
+  const wantWind = /tempete de vent|ouragan|bourrasque|vent fort/.test(n);
   const cnt = countIn(n, 1);
   const plural = /eclairs|meteores|explosions|etincelles/.test(n) || cnt > 1 || /plusieurs|plein|des dizaines/.test(n);
   if ((wantBolt || wantMeteor || wantSpark || wantBoom) && (cnt > 1 || plural || targeted)) {
