@@ -288,7 +288,7 @@ button{font-family:var(--ui-font);color:var(--ink);touch-action:manipulation}
         </svg>
       </span>
       <div class="brand-text">
-        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.1.1</span></span></h1>
+        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.1.2</span></span></h1>
         <p><span id="paletteLabel">Prairie du Vent</span> · <span id="countLabel">0 créature</span></p>
       </div>
     </div>
@@ -403,7 +403,7 @@ button{font-family:var(--ui-font);color:var(--ink);touch-action:manipulation}
 /* ============================================================
    0. VERSION, INSTANTANÉ DE LA SOURCE (auto-update GitHub)
    ============================================================ */
-const APP_VERSION = '1.1.1';
+const APP_VERSION = '1.1.2';
 
 const TAU = Math.PI * 2;
 const $  = (s, r = document) => r.querySelector(s);
@@ -5476,6 +5476,9 @@ function drawWorldScene(t) {
   if (sky.dark > 0.01) {
     ctx.fillStyle = 'rgba(10,14,34,' + sky.dark.toFixed(3) + ')';
     ctx.fillRect(-40, -40, W + 80, H + 80);
+    /* astres et étoiles restent lumineux au-dessus de la pénombre */
+    drawStars(ctx, t);
+    drawSun(ctx, t);
   }
 
   for (const e of sorted) drawSpawnRing(ctx, e);
