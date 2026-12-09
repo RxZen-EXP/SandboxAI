@@ -299,7 +299,7 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
         </svg>
       </span>
       <div class="brand-text">
-        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.3.3</span></span></h1>
+        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.4.0</span></span></h1>
         <p><span id="paletteLabel">Prairie du Vent</span> · <span id="countLabel">0 créature</span></p>
       </div>
     </div>
@@ -414,7 +414,7 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
 /* ============================================================
    0. VERSION, INSTANTANÉ DE LA SOURCE (auto-update GitHub)
    ============================================================ */
-const APP_VERSION = '1.3.3';
+const APP_VERSION = '1.4.0';
 
 const TAU = Math.PI * 2;
 const $  = (s, r = document) => r.querySelector(s);
@@ -4254,7 +4254,7 @@ SYSTEM_PROMPT = [
   'Tu es le moteur divin d un bac à sable 2D style Ghibli encré. Tu obéis LITTÉRALEMENT à la commande, à la lettre, sans rien ignorer.',
   'Tu ne crées pas seulement des créatures : tu contrôles le ciel, la météo, les lois du monde, la vie et la mort des entités, leurs capacités et leurs comportements.',
   'Tu réponds UNIQUEMENT par un objet JSON valide, sans markdown, sans commentaire, sans texte avant ou après.',
-  'Format : {"narration":"max 110 caractères, drôle et poétique","actions":[...]}',
+  'Format : {"narration":"max 110 caractères, drôle et poétique","actions":[...],"todo":["sous-tâche restante",...]}',
   'Une action = un ordre, exécuté dans l ordre du tableau. Tu peux en mettre jusqu à 12.',
   'Actions disponibles :',
   '{"type":"spawn","entity":{...},"count":1-8} : nouvelles créatures ; count = nombre de copies identiques.',
@@ -4290,6 +4290,7 @@ SYSTEM_PROMPT = [
   'OBÉISSANCE LITTÉRALE : chaque adjectif, couleur et détail de la commande doit apparaître dans le plan. Ne remplace jamais un phénomène demandé par un phénomène générique.',
   'QUALIFICATIFS => PARAMÈTRES : pluie d acide/toxique => weather rain color #7BD44A (vert acide) ; pluie de sang => rain #B0303A ; pluie d or => rain #F6AE2D ; pluie de lave ou de feu => embers #FF5A1F ; neige noire ou de cendres => snow #3A3A44 ; pluie rose => rain #F2A9A0 ; pluie bleue => rain #5FA8D3 ; feu bleu => ability fire + modify color #5FA8D3.',
   'DÉCOMPOSITION : une commande complexe => plusieurs actions (max 12) et plusieurs spawns. Chaque entité distincte a son propre spawn. Pour N copies identiques, mets "count":N.',
+  'PROJETS LONGS : si la commande décrit un projet en plusieurs étapes, fais la première étape maintenant et liste le reste dans "todo" (max 12). Les requêtes suivantes recevront "Reste à faire" : complète-le et mets à jour "todo". Continue jusqu à ce que "todo" soit vide. Ne répète jamais une action déjà faite.',
   'Si la commande ne demande que du ciel, de la météo ou une capacité, laisse actions avec ces seules actions.'
 ].join('\n');
 
@@ -4521,11 +4522,14 @@ function sanitizePlan(raw, prompt) {
   const out = {
     intent: ['spawn', 'effect', 'world_rule', 'combo'].indexOf(raw.intent) >= 0 ? raw.intent : 'combo',
     narration: typeof raw.narration === 'string' ? raw.narration.trim().slice(0, 110) : '',
-    entities: [], effects: [], worldModifiers: {}, actions: []
+    entities: [], effects: [], worldModifiers: {}, actions: [], todo: []
   };
+  if (Array.isArray(raw.todo)) {
+    out.todo = raw.todo.filter(s => typeof s === 'string' && s.trim()).slice(0, 12).map(s => s.trim().slice(0, 120));
+  }
 
   if (Array.isArray(raw.actions)) {
-    for (const a of raw.actions.slice(0, 16)) {
+    for (const a of raw.actions.slice(0, 32)) {
       const s = sanitizeAction(a);
       if (s) out.actions.push(s);
     }
@@ -4628,39 +4632,76 @@ function countClauses(prompt) {
   return clamp(cmds.length, 1, 6);
 }
 
-/* Jusqu à 3 requêtes : plan, réparation du JSON, puis complément des demandes manquantes. */
+function todoAsk(plan, todo, clauses) {
+  const done = plan.actions.map(a => a.type + (a.effect ? ':' + a.effect : '') + (a.weather ? ':' + a.weather : '') + (a.name ? ':' + a.name : '')).join(', ');
+  const rest = todo.length ? todo.join(' ; ') : 'les demandes de la commande non encore traitées (' + clauses + ' attendues).';
+  return '\n\nPROJET EN PLUSIEURS ÉTAPES. Déjà fait : ' + (done || 'rien') + '. Reste à faire : ' + rest + '. Renvoie UNIQUEMENT un JSON {"narration":"...","actions":[...],"todo":[...]} avec les actions de la prochaine étape. Mets dans "todo" ce qu il reste après cette étape. Si tout est fini, "todo":[]. Ne répète jamais une action déjà faite.';
+}
+
+/* Projet long : jusqu à 10 requêtes, une étape par requête, avec une liste todo. */
 async function callAI(prompt) {
   const cfg = loadAI();
   const pr = PROVIDERS[cfg.provider] || PROVIDERS.gemini;
   const t0 = performance.now();
-  let passes = 1;
-  let text = await aiRequest(prompt, '', 22000);
-  let plan;
-  try {
-    plan = parsePlanText(text, prompt);
-  } catch (err) {
-    passes++;
-    const feedback = '\n\nTA RÉPONSE PRÉCÉDENTE ÉTAIT INVALIDE (' + String((err && err.message) || 'JSON').slice(0, 60) + '). Corrige et renvoie UNIQUEMENT le JSON complet et valide, sans texte autour.';
-    text = await aiRequest(prompt, feedback, 18000);
-    plan = parsePlanText(text, prompt);
-  }
+  const MAX_PASSES = 10;
+  const deadline = t0 + 150000;
   const clauses = countClauses(prompt);
-  if (clauses >= 2 && plan.actions.length < Math.min(4, clauses)) {
-    const done = plan.actions.map(a => a.type + (a.effect ? ':' + a.effect : '') + (a.weather ? ':' + a.weather : '') + (a.name ? ':' + a.name : '')).join(', ');
-    const ask = '\n\nCette commande contient ' + clauses + ' demandes distinctes. Actions déjà prévues : ' + (done || 'aucune') + '. Renvoie UNIQUEMENT un JSON {"narration":"...","actions":[...]} avec les actions QUI MANQUENT, sans répéter celles ci-dessus.';
+  let plan = null;
+  let todo = [];
+  let passes = 0;
+  let stall = 0;
+  const seen = new Set();
+  const merge = (p) => {
+    let added = 0;
+    for (const a of p.actions) {
+      const k = JSON.stringify(a);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      plan.actions.push(a);
+      added++;
+      if (plan.actions.length >= 32) break;
+    }
+    if (!plan.narration && p.narration) plan.narration = p.narration;
+    return added;
+  };
+  while (passes < MAX_PASSES && performance.now() < deadline) {
+    passes++;
+    if (passes > 1) setInvoking(true, 'Invocation ' + passes + '/' + MAX_PASSES + '…');
+    const extra = passes === 1 ? '' : todoAsk(plan, todo, clauses);
+    let text;
     try {
-      passes++;
-      const more = await aiRequest(prompt, ask, 18000);
-      const p2 = parsePlanText(more, prompt);
-      const seen = new Set(plan.actions.map(a => JSON.stringify(a)));
-      for (const a of p2.actions) {
-        const k = JSON.stringify(a);
-        if (seen.has(k) || plan.actions.length >= 16) continue;
-        seen.add(k);
-        plan.actions.push(a);
+      text = await aiRequest(prompt, extra, passes === 1 ? 22000 : 16000);
+    } catch (err) {
+      if (!plan) throw err;
+      console.warn('[Ghibli IA] étape interrompue', err);
+      break;
+    }
+    let p;
+    try {
+      p = parsePlanText(text, prompt);
+    } catch (err) {
+      if (passes === 1) {
+        passes++;
+        const feedback = '\n\nTA RÉPONSE PRÉCÉDENTE ÉTAIT INVALIDE (' + String((err && err.message) || 'JSON').slice(0, 60) + '). Corrige et renvoie UNIQUEMENT le JSON complet et valide, sans texte autour.';
+        p = parsePlanText(await aiRequest(prompt, feedback, 18000), prompt);
+      } else {
+        console.warn('[Ghibli IA] étape illisible', err);
+        break;
       }
-      if (!plan.narration && p2.narration) plan.narration = p2.narration;
-    } catch (err) { console.warn('[Ghibli IA] complément ignoré', err); }
+    }
+    if (!plan) plan = { intent: p.intent, narration: p.narration, entities: [], effects: [], worldModifiers: {}, actions: [], todo: [] };
+    const added = merge(p);
+    const prevTodo = todo.length;
+    todo = Array.isArray(p.todo) ? p.todo : [];
+    if (!added && todo.length >= prevTodo) stall++; else stall = 0;
+    if (!todo.length) {
+      if (passes === 1 && clauses > plan.actions.length) {
+        todo = ['Complète les demandes non traitées de la commande.'];
+        continue;
+      }
+      break;
+    }
+    if (stall >= 2) break;
   }
   plan.meta = { source: 'ai', label: pr.label, ms: Math.round(performance.now() - t0), passes: passes };
   return plan;
