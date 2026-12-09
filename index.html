@@ -308,7 +308,7 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
         </svg>
       </span>
       <div class="brand-text">
-        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.7.0</span></span></h1>
+        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.7.1</span></span></h1>
         <p><span id="paletteLabel">Prairie du Vent</span> · <span id="countLabel">0 créature</span></p>
       </div>
     </div>
@@ -438,7 +438,7 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
 /* ============================================================
    0. VERSION, INSTANTANÉ DE LA SOURCE (auto-update GitHub)
    ============================================================ */
-const APP_VERSION = '1.7.0';
+const APP_VERSION = '1.7.1';
 
 const TAU = Math.PI * 2;
 const $  = (s, r = document) => r.querySelector(s);
@@ -2441,6 +2441,7 @@ function addEntity(def, opts) {
     wanderT: rnd(2, 0.5),
     appearT: 0, dragging: false, grounded: false,
     fly: def.behavior === 'fly_patrol',
+    smoke: !!def.smoke,
     aura: def.behavior === 'static_aura' ? 1 : null,
     ambient: !!opts.ambient,
     homeX: 0,
@@ -2508,7 +2509,7 @@ function saveSceneNow() {
   try {
     const ents = entities.filter(e => !e.dead && !(e.hp <= 0)).slice(0, 26).map(e => ({
       name: e.name, alias: e.alias || '', category: e.category, behavior: e.behavior,
-      width: Math.round(e.w), height: Math.round(e.h), mass: e.mass, speed: e.speed,
+      width: Math.round(e.w), height: Math.round(e.h), mass: e.mass, speed: e.speed, smoke: !!e.smoke,
       scale: e.scale, x: Math.round(e.x), hp: e.hp, hpMax: e.hpMax,
       speechLines: e.speechLines.slice(0, 4), layers: e.layers,
       ability: e.ability, abilityPower: e.abilityPower,
@@ -2530,7 +2531,7 @@ function restoreScene() {
     try {
       const e = addEntity({
         name: d.name, category: d.category, behavior: d.behavior,
-        width: d.width, height: d.height, mass: d.mass, speed: d.speed, scale: d.scale,
+        width: d.width, height: d.height, mass: d.mass, speed: d.speed, scale: d.scale, smoke: d.smoke,
         speechLines: d.speechLines || [], layers: d.layers
       }, { x: clamp(num(d.x, W * 0.5), 40, Math.max(40, W - 40)), scale: 1 });
       if (d.alias) e.alias = d.alias;
@@ -3045,6 +3046,15 @@ function updateEntities(dt) {
     }
     if (e.shieldT > 0) e.shieldT = Math.max(0, e.shieldT - dt);
     if (e.frozenT > 0) { e.frozenT = Math.max(0, e.frozenT - dt); e.vx = 0; e.vy = 0; }
+
+    /* fumée de volcan */
+    if (e.smoke) {
+      e.smokeT = (e.smokeT || 0) - dt;
+      if (e.smokeT <= 0) {
+        e.smokeT = 0.5;
+        spawnParticle({ type: 'smoke', x: e.x + rnd(16, -16), y: e.y + (e.top || 0) * e.scale + 12, vx: rnd(10, -10) + wind * 3, vy: rnd(-26, -52), life: rnd(1.6, 0.9), r: rnd(9, 4), color: '#C9C2BD', ink: true });
+      }
+    }
 
     /* fumée d'échappement */
     if (e.behavior === 'drive_smoke') {
@@ -4062,6 +4072,27 @@ function bpStructure(kind, cfg) {
       ]
     };
   }
+  if (kind === 'volcano') {
+    return {
+      name: c.name || 'Volcan Endormi', category: 'structure', behavior: 'static_aura',
+      width: 320, height: 260, speed: 0, mass: 12, scale: 0.78, smoke: true,
+      speechLines: ['Je dors. Ne me réveille pas.', 'Ma lave fait la sieste.', 'Un volcan poli ne crache que le dimanche.'],
+      layers: [
+        L('ellipse', 0, 46, 250, 54, '#5B4A44', '#42352F'),
+        L('polygon', 0, -6, 300, 210, '#6E5B54', '#4B3B36', null, 'none', { pts: [[-50, 50], [50, 50], [24, -50], [-24, -50]] }),
+        L('cloudpuff', -74, -66, 96, 74, '#7E6A62', '#544640', null, 'none', { seed: 8 }),
+        L('cloudpuff', 76, -54, 88, 68, '#7E6A62', '#544640', null, 'none', { seed: 31 }),
+        L('ellipse', 0, -108, 128, 34, '#3A2E2C', '#241C1C'),
+        L('ellipse', 0, -108, 86, 20, '#FF6A22', '#D9430F', null, 'bob', { seed: 21 }),
+        L('polygon', -34, -46, 34, 120, '#FF7A2F', '#D9430F', null, 'none', { pts: [[-30, -50], [30, -50], [46, 50], [-46, 50]] }),
+        L('polygon', 18, -20, 46, 90, '#F6AE2D', '#C9761A', null, 'none', { pts: [[-40, -50], [40, -50], [50, 50], [-50, 50]] }),
+        L('cloudpuff', 6, -140, 92, 62, '#C9C2BD', '#A39A96', null, 'bob', { seed: 55 }),
+        L('eye_pair', 0, -46, 46, 26, '#FFFDF4', '#E0DAC8', '#231C2B'),
+        L('ellipse', -118, 40, 34, 20, '#8A756B', '#5F4E48'),
+        L('ellipse', 124, 44, 28, 18, '#8A756B', '#5F4E48')
+      ]
+    };
+  }
   if (kind === 'castle') {
     return {
       name: c.name || 'Château de Mousse', category: 'structure', behavior: 'static_aura',
@@ -4247,6 +4278,7 @@ function buildFromPrompt(prompt) {
     f.name = extractName(prompt);
     return f;
   }
+  if (hasAny(n, ['volcan', 'volcano', 'eruption'])) return bpStructure('volcano', { name: extractName(prompt) });
   if (hasAny(n, ['chateau', 'castle', 'forteresse', 'palais'])) return bpStructure('castle', { name: extractName(prompt) });
   if (hasAny(n, ['maison', 'cabane', 'cottage', 'chaumiere'])) return bpStructure('house', { name: extractName(prompt) });
   if (hasAny(n, ['arbre', 'tree', 'chene', 'saule', 'baobab'])) return bpStructure('tree', { name: extractName(prompt) });
