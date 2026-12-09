@@ -108,7 +108,8 @@ button{font-family:var(--ui-font);color:var(--ink);touch-action:manipulation}
   max-width:min(520px,90vw);padding:5px 11px 6px;display:flex;gap:7px;align-items:center;
   border-radius:999px;pointer-events:none;z-index:11;animation:voiceIn .4s cubic-bezier(.2,1.5,.4,1) both}
 .voice[hidden]{display:none}
-.voice p{margin:0;font-family:var(--serif);font-style:italic;font-size:12px;line-height:1.3;color:#2C2533}
+.voice p{margin:0;font-family:var(--serif);font-style:italic;font-size:12px;line-height:1.3;color:#2C2533;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .voice .seal{width:15px;height:15px;flex:0 0 auto;border-radius:50%;border:2px solid var(--ink);
   background:radial-gradient(circle at 35% 30%,#FFFBE9,#F6AE2D 65%,#D9622B)}
 @keyframes voiceIn{from{opacity:0;transform:translate(-50%,-8px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
@@ -287,7 +288,7 @@ button{font-family:var(--ui-font);color:var(--ink);touch-action:manipulation}
         </svg>
       </span>
       <div class="brand-text">
-        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.1.0</span></span></h1>
+        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.1.1</span></span></h1>
         <p><span id="paletteLabel">Prairie du Vent</span> · <span id="countLabel">0 créature</span></p>
       </div>
     </div>
@@ -402,7 +403,7 @@ button{font-family:var(--ui-font);color:var(--ink);touch-action:manipulation}
 /* ============================================================
    0. VERSION, INSTANTANÉ DE LA SOURCE (auto-update GitHub)
    ============================================================ */
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.1.1';
 
 const TAU = Math.PI * 2;
 const $  = (s, r = document) => r.querySelector(s);
@@ -590,14 +591,14 @@ const bolts = [];
 /* ---------- ciel, météo & environnement (pouvoirs divins) ---------- */
 const WEATHER_KINDS = ['clear', 'rain', 'snow', 'storm', 'petals', 'fog', 'leaves', 'fireflies', 'embers'];
 const SKY_PRESETS = {
-  day:   { grad: ['#4C93C4', '#7FC2DF', '#BEE9E8'], stars: 0, body: 'sun' },
-  dawn:  { grad: ['#2E3E6B', '#8A6E9E', '#F2A48A', '#FFD9A0'], stars: 0.3, body: 'sun' },
-  dusk:  { grad: ['#2A2340', '#6B3F63', '#D9622B', '#F6AE2D'], stars: 0.5, body: 'sun' },
-  night: { grad: ['#060A1C', '#101A3E', '#22325E', '#3B4A72'], stars: 1, body: 'moon' },
-  storm: { grad: ['#2A2C38', '#3E4553', '#5A6472', '#7D8794'], stars: 0, body: 'none' },
-  void:  { grad: ['#05030C', '#120A22', '#1C1030'], stars: 1, body: 'none' }
+  day:   { grad: ['#4C93C4', '#7FC2DF', '#BEE9E8'], stars: 0, body: 'sun', dark: 0 },
+  dawn:  { grad: ['#2E3E6B', '#8A6E9E', '#F2A48A', '#FFD9A0'], stars: 0.3, body: 'sun', dark: 0.1 },
+  dusk:  { grad: ['#2A2340', '#6B3F63', '#D9622B', '#F6AE2D'], stars: 0.5, body: 'sun', dark: 0.26 },
+  night: { grad: ['#060A1C', '#101A3E', '#22325E', '#3B4A72'], stars: 1, body: 'moon', dark: 0.55 },
+  storm: { grad: ['#2A2C38', '#3E4553', '#5A6472', '#7D8794'], stars: 0, body: 'none', dark: 0.36 },
+  void:  { grad: ['#05030C', '#120A22', '#1C1030'], stars: 1, body: 'none', dark: 0.7 }
 };
-const sky = { mode: null, grad: null, stars: 0, body: null, face: null, mouth: null, color: null, scale: 1, x: null, y: null };
+const sky = { mode: null, grad: null, stars: 0, body: null, face: null, mouth: null, color: null, scale: 1, x: null, y: null, dark: 0 };
 const weather = { kind: 'clear', intensity: 1 };
 
 function setSky(o) {
@@ -607,6 +608,7 @@ function setSky(o) {
     sky.mode = o.mode;
     sky.grad = preset.grad.slice();
     sky.stars = preset.stars;
+    sky.dark = preset.dark || 0;
     if (o.body == null) sky.body = preset.body;
     if (o.mode === 'night' && o.face == null && !o.mouth) { sky.face = null; }
   }
@@ -625,7 +627,7 @@ function setSky(o) {
   if (o.y != null) sky.y = clamp(num(o.y, 0.2), 0.05, 0.85);
   if (o.reset) {
     sky.mode = null; sky.grad = null; sky.stars = 0; sky.body = null;
-    sky.face = null; sky.mouth = null; sky.color = null; sky.scale = 1; sky.x = null; sky.y = null;
+    sky.face = null; sky.mouth = null; sky.color = null; sky.scale = 1; sky.x = null; sky.y = null; sky.dark = 0;
   }
   bgDirty = true;
 }
@@ -870,7 +872,7 @@ function drawSun(c, t) {
   const body = sky.body === 'none' ? null : (sky.body || 'sun');
   if (!body) return;
   const sx = W * (sky.x != null ? sky.x : P.sunX);
-  const sy = sky.y != null ? H * sky.y : Math.max(H * P.sunY, W < 620 ? 200 : 110);
+  const sy = sky.y != null ? H * sky.y : Math.max(H * P.sunY, W < 620 ? 252 : 110);
   const r = Math.min(W, H) * 0.085 * (sky.scale || 1);
   const isMoon = body === 'moon';
   const col = sky.color ? safeColor(sky.color, P.sun) : (isMoon ? '#FFF8EB' : P.sun);
@@ -5471,6 +5473,10 @@ function drawWorldScene(t) {
   drawPollen(ctx, t);
   drawWeather(ctx, t);
   drawForeground(ctx, t);
+  if (sky.dark > 0.01) {
+    ctx.fillStyle = 'rgba(10,14,34,' + sky.dark.toFixed(3) + ')';
+    ctx.fillRect(-40, -40, W + 80, H + 80);
+  }
 
   for (const e of sorted) drawSpawnRing(ctx, e);
   drawSpeechBubbles(ctx, sorted);
