@@ -78,6 +78,14 @@ button{font-family:var(--ui-font);color:var(--ink);touch-action:manipulation}
   border-radius:12px;background:rgba(255,255,255,.35);cursor:pointer;font-size:12.5px;font-weight:800;text-align:left}
 .pal-opt:hover{background:rgba(255,255,255,.7)}
 .pal-opt.on{border-color:var(--ink);background:#FFE9B8;box-shadow:0 2px 0 rgba(22,19,28,.25)}
+#toolsPop{left:auto;right:12px;width:min(268px,calc(100vw - 24px))}
+@media (max-width:760px){
+  #toolsPop{top:calc(env(safe-area-inset-top) + 212px)}
+  body.upd-on #toolsPop{top:calc(env(safe-area-inset-top) + 258px)}
+}
+.pal-opt .em-tool{width:22px;text-align:center;font-size:15px;flex:0 0 auto}
+.pal-opt.active{background:#FFE9B8;border-color:var(--ink)}
+.pal-opt small{display:block;font-weight:600;font-size:10px;opacity:.6}
 .swatch{width:34px;height:22px;border-radius:7px;border:2px solid var(--ink);flex:0 0 auto;
   box-shadow:inset 0 -6px 0 rgba(0,0,0,.10)}
 
@@ -300,7 +308,7 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
         </svg>
       </span>
       <div class="brand-text">
-        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.6.1</span></span></h1>
+        <h1><span class="wordmark-long">Ghibli </span>God Sandbox<span class="dot">·</span><span class="ver">v<span id="versionLabel">1.7.0</span></span></h1>
         <p><span id="paletteLabel">Prairie du Vent</span> · <span id="countLabel">0 créature</span></p>
       </div>
     </div>
@@ -321,6 +329,10 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="4"/><path d="m11 11 8 8"/><path d="m16.5 16.5 2-2"/><path d="m19 19 2-2"/></svg>
         <span>Clé</span>
       </button>
+      <button class="icon-btn panel" id="btnTools" title="Outils divins" aria-label="Outils divins">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/><circle cx="12" cy="12" r="2.6"/></svg>
+        <span>Outils</span>
+      </button>
     </nav>
   </header>
 
@@ -328,6 +340,14 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
     <button class="pal-opt on" data-pal="meadow"><span class="swatch" style="background:linear-gradient(160deg,#5FA8D3,#BEE9E8 55%,#6AB04C 56%,#3B7A57)"></span><span>Prairie du Vent<small style="display:block;font-weight:600;font-size:10px;opacity:.6">Lumineux &amp; iconique</small></span></button>
     <button class="pal-opt" data-pal="dusk"><span class="swatch" style="background:linear-gradient(160deg,#4A3B5C,#E07A5F 55%,#F2CC8F 56%,#2B253A)"></span><span>Crépuscule des Esprits<small style="display:block;font-weight:600;font-size:10px;opacity:.6">Chaud, doré, cinématographique</small></span></button>
     <button class="pal-opt" data-pal="moss"><span class="swatch" style="background:linear-gradient(160deg,#D8E2DC,#ECE4DB 55%,#588157 56%,#283618)"></span><span>Vallée de Brume &amp; Mousse<small style="display:block;font-weight:600;font-size:10px;opacity:.6">Mystique &amp; contrasté</small></span></button>
+  </div>
+
+  <div class="palette-pop panel" id="toolsPop" hidden>
+    <button class="pal-opt" id="toolPause" data-tool="pause"><span class="em-tool">⏸</span><span class="tool-label">Temps figé<small>Gèle le monde (Espace)</small></span></button>
+    <button class="pal-opt" data-tool="photo"><span class="em-tool">📸</span><span>Photo du monde<small>Enregistre un PNG de la scène (P)</small></span></button>
+    <button class="pal-opt" data-tool="surprise"><span class="em-tool">🎲</span><span>Surprise divine<small>Un décret au hasard</small></span></button>
+    <button class="pal-opt" data-tool="weather"><span class="em-tool">🌦️</span><span>Météo suivante<small>Change le ciel (R)</small></span></button>
+    <button class="pal-opt" data-tool="heal"><span class="em-tool">✨</span><span>Soigne tout<small>Rend tous les PV</small></span></button>
   </div>
 
   <div class="mods" id="mods"></div>
@@ -347,6 +367,9 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
         <button class="preset" data-cmd="Appelle une tempête de vent"><span class="em">🌪️</span>Tempête</button>
         <button class="preset" data-cmd="Fais tomber un météore"><span class="em">☄️</span>Météore</button>
         <button class="preset" data-cmd="Ralentis le temps"><span class="em">⏳</span>Ralenti</button>
+        <button class="preset" data-cmd="Ajoute un volcan"><span class="em">🌋</span>Volcan</button>
+        <button class="preset" data-cmd="Provoque un séisme"><span class="em">🌍</span>Séisme</button>
+        <button class="preset" data-cmd="Mets de la neige"><span class="em">❄️</span>Neige</button>
       </div>
       <form class="cmdbar panel" id="cmdForm" autocomplete="off">
         <svg class="quill" viewBox="0 0 24 24" fill="none" stroke="#16131C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 3c-6 1-10 4-12.5 8.5L5 17l4.5-2.5C14 12 17 8 18 3Z"/><path d="M14 10 4 21"/></svg>
@@ -415,7 +438,7 @@ body.upd-on .palette-pop{top:calc(env(safe-area-inset-top) + 160px)}
 /* ============================================================
    0. VERSION, INSTANTANÉ DE LA SOURCE (auto-update GitHub)
    ============================================================ */
-const APP_VERSION = '1.6.1';
+const APP_VERSION = '1.7.0';
 
 const TAU = Math.PI * 2;
 const $  = (s, r = document) => r.querySelector(s);
@@ -588,6 +611,7 @@ const sim = {
   gravityMult: 1, gravityTimer: 0, gravityDur: 1,
   windBoost: 0, windTimer: 0, windDur: 1,
   timeScale: 1, timeTimer: 0, timeDur: 1,
+  paused: false, hitstop: 0,
   shake: 0, flash: 0, shakeX: 0, shakeY: 0
 };
 const windBase = () => 1.35 + Math.sin(sim.t * 0.27) * 0.55;
@@ -1333,12 +1357,14 @@ function drawPollen(c, t) {
     c.beginPath(); c.arc(p.x, p.y, glowR, 0, TAU); c.fill();
     c.beginPath(); c.arc(p.x, p.y, p.r, 0, TAU);
     c.fillStyle = alphaOf(P.pollen, p.a); c.fill();
-    p.x += (p.vx + wind * 2.2) * 0.016;
-    p.y += (p.vy + Math.sin(t * 0.9 + p.ph) * 4) * 0.016;
-    if (p.x > W + 30) p.x = -30;
-    if (p.x < -30) p.x = W + 30;
-    if (p.y < -20) p.y = H + 10;
-    if (p.y > H + 20) p.y = -10;
+    if (!sim.paused) {
+      p.x += (p.vx + wind * 2.2) * 0.016;
+      p.y += (p.vy + Math.sin(t * 0.9 + p.ph) * 4) * 0.016;
+      if (p.x > W + 30) p.x = -30;
+      if (p.x < -30) p.x = W + 30;
+      if (p.y < -20) p.y = H + 10;
+      if (p.y > H + 20) p.y = -10;
+    }
   }
   c.restore();
 }
@@ -2474,6 +2500,51 @@ function removeAllEntities() {
   fragments.length = 0;
 }
 
+/* ---------- mémoire du monde : la scène survit au rechargement ---------- */
+const SCENE_STORE = 'ghibli.scene.v1';
+let sceneSaveT = 0;
+function saveSceneNow() {
+  sceneSaveT = 0;
+  try {
+    const ents = entities.filter(e => !e.dead && !(e.hp <= 0)).slice(0, 26).map(e => ({
+      name: e.name, alias: e.alias || '', category: e.category, behavior: e.behavior,
+      width: Math.round(e.w), height: Math.round(e.h), mass: e.mass, speed: e.speed,
+      scale: e.scale, x: Math.round(e.x), hp: e.hp, hpMax: e.hpMax,
+      speechLines: e.speechLines.slice(0, 4), layers: e.layers,
+      ability: e.ability, abilityPower: e.abilityPower,
+      special: e.special ? { kind: e.special.kind, speed: e.special.speed } : null
+    }));
+    localStorage.setItem(SCENE_STORE, JSON.stringify({ v: 1, t: Date.now(), ents: ents }));
+  } catch (err) { console.warn('[Ghibli mémoire]', err); }
+}
+function saveScene() {
+  if (sceneSaveT) return;
+  sceneSaveT = setTimeout(saveSceneNow, 900);
+}
+function restoreScene() {
+  let data = null;
+  try { data = JSON.parse(localStorage.getItem(SCENE_STORE) || 'null'); } catch (err) { data = null; }
+  if (!data || data.v !== 1 || !Array.isArray(data.ents) || !data.ents.length) return false;
+  let n = 0;
+  for (const d of data.ents) {
+    try {
+      const e = addEntity({
+        name: d.name, category: d.category, behavior: d.behavior,
+        width: d.width, height: d.height, mass: d.mass, speed: d.speed, scale: d.scale,
+        speechLines: d.speechLines || [], layers: d.layers
+      }, { x: clamp(num(d.x, W * 0.5), 40, Math.max(40, W - 40)), scale: 1 });
+      if (d.alias) e.alias = d.alias;
+      if (d.ability) setEntityAbility(e, d.ability, d.abilityPower);
+      if (d.special && d.special.kind) setEntitySpecial(e, d.special.kind, d.special.speed);
+      if (isFinite(d.hpMax) && d.hpMax > 0) e.hpMax = clamp(d.hpMax, 1, 5000);
+      e.hp = clamp(num(d.hp, e.hpMax), 0, e.hpMax);
+      e.appearT = 1; e.flash = 0;
+      n++;
+    } catch (err) { console.warn('[Ghibli mémoire] entité ignorée', err); }
+  }
+  return n > 0;
+}
+
 /* ---------- points de vie ---------- */
 const fragments = [];
 const deathQueue = [];
@@ -2518,7 +2589,10 @@ function damageEntity(e, amount) {
   if (e.frozenT > 0) dmg *= 1.25;
   e.hp = Math.max(0, e.hp - dmg);
   e.hpShow = 3.4;
+  e.hurtT = 5;
   e.flash = Math.max(e.flash || 0, 0.55);
+  if (dmg >= 18) sim.hitstop = Math.max(sim.hitstop, 0.07);
+  floater(e.x + rnd(e.w * 0.16, -e.w * 0.16), e.y + (e.top || 0) * e.scale + 4, '-' + Math.round(dmg), e.hp <= 0 ? 'kill' : 'hit');
   spawnParticle({
     type: 'spark', x: e.x + rnd(e.w * 0.3, -e.w * 0.3),
     y: e.y + rnd(e.h * 0.25, -e.h * 0.25),
@@ -2678,7 +2752,10 @@ function drawHpBar(c, e) {
   const bh = 6;
   const bx = clamp(e.x - bw / 2, 6, Math.max(6, W - bw - 6));
   const top = e.y + (e.top != null ? e.top : -e.h * 0.5) * (e.scale || 1);
-  const by = Math.max(W < 720 ? 122 : 56, top - 20);
+  const minY = W < 720 ? 122 : 56;
+  let by = Math.max(minY, top - 20);
+  /* une bulle de dialogue cacherait la barre : on la pose juste au-dessus */
+  if (e.bubble && e.bubble.life > 0) by = Math.max(minY, bubbleMetrics(c, e).by - 16);
   c.save();
   c.globalAlpha = clamp(e.hpShow, 0, 1);
   rrect(c, bx, by, bw, bh, 3);
@@ -2706,6 +2783,51 @@ function drawHpBar(c, e) {
     c.fillText(txt, bx + bw / 2, by - 1);
   }
   c.restore();
+}
+
+/* ---------- chiffres de dégâts, soins & régénération ---------- */
+const floaters = [];
+function floater(x, y, txt, kind) {
+  floaters.push({ x: x, y: y, txt: txt, kind: kind || 'hit', life: 1.05, max: 1.05, vy: -58, vx: rnd(24, -24) });
+  if (floaters.length > 40) floaters.splice(0, floaters.length - 40);
+}
+function updateFloaters(dt) {
+  for (let i = floaters.length - 1; i >= 0; i--) {
+    const f = floaters[i];
+    f.life -= dt;
+    if (f.life <= 0) { floaters.splice(i, 1); continue; }
+    f.x += f.vx * dt;
+    f.y += f.vy * dt;
+    f.vy *= Math.pow(0.4, dt);
+  }
+}
+function drawFloaters(c) {
+  for (const f of floaters) {
+    const k = clamp(f.life / f.max, 0, 1);
+    c.save();
+    c.globalAlpha = Math.min(1, k * 1.9);
+    c.font = '800 13px "Trebuchet MS", "Segoe UI", system-ui, sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.lineWidth = 3.4;
+    c.lineJoin = 'round';
+    c.strokeStyle = 'rgba(255,248,235,0.95)';
+    c.strokeText(f.txt, f.x, f.y);
+    c.fillStyle = f.kind === 'heal' ? '#3B7A57' : f.kind === 'kill' ? '#7A1F1F' : '#B5352E';
+    c.fillText(f.txt, f.x, f.y);
+    c.restore();
+  }
+}
+function healEntity(e) {
+  if (!e || e.dead || e.hp == null) return;
+  const gain = e.hpMax - e.hp;
+  e.hp = e.hpMax;
+  e.hurtT = 0;
+  e.hpShow = 2.4;
+  if (gain > 0.5) floater(e.x, e.y + (e.top || 0) * e.scale, '+' + Math.round(gain), 'heal');
+  for (let i = 0; i < 8; i++) {
+    spawnParticle({ type: 'sparkle', x: e.x + rnd(e.w * 0.36, -e.w * 0.36), y: e.y + rnd(e.h * 0.3, -e.h * 0.3), vx: rnd(50, -50), vy: rnd(-30, -140), life: rnd(0.8, 0.35), r: rnd(3, 1.2), color: i % 2 ? '#BEE9A8' : '#FFF8EB' });
+  }
 }
 
 /* ---------- capacités & comportements spéciaux ---------- */
@@ -2903,6 +3025,9 @@ function updateEntities(dt) {
     e.t += dt;
     e.dist += Math.abs(e.vx) * dt;
     if (e.hpShow > 0) e.hpShow = Math.max(0, e.hpShow - dt);
+    /* régénération lente : le monde se remet de tes colères */
+    if (e.hurtT > 0) e.hurtT = Math.max(0, e.hurtT - dt);
+    else if (e.hp < e.hpMax) e.hp = Math.min(e.hpMax, e.hp + e.hpMax * 0.022 * dt);
     if (e.appearT < 1) e.appearT = Math.min(1, e.appearT + dt * 3.2);
     if (e.flash > 0) e.flash = Math.max(0, e.flash - dt * 2.3);
     e.blinkTimer -= dt;
@@ -3525,6 +3650,7 @@ function endPointer(ev) {
     } else {
       dustBurst(e.x, Math.min(groundY, e.y + e.bottom * e.scale), 4, P.grassLight);
     }
+    saveScene();
   } else if (moved < 12) {
     /* toucher divin sur le décor */
     addRing(pointer.startX, pointer.startY, P.accent, 80, 0.55);
@@ -4239,6 +4365,11 @@ function composeGodLocal(n, prompt) {
   const acts = [];
   const tgt = localTarget(n);
   const targeted = !!tgt && tgt !== 'all';
+
+  /* 0. soin : « soigne tout », « guéris le dragon » */
+  if (/\b(soigne|soignes|soigner|gueris|guerit|guerir|regenere|reparer|repare|reanime|remets a neuf)\b/.test(n) && !/\b(ajoute|ajouter|invoque|invoquer|cree|creer|fais apparaitre)\b/.test(n)) {
+    acts.push({ type: 'heal', target: tgt || 'all' });
+  }
 
   /* 1. châtiment / nettoyage ciblé */
   if (/\b(tue|tues|tuer|supprime|supprimes|supprimer|detruis|detruit|detruire|elimine|elimines|eliminer|eradique|extermine|disparais|disparaitre|efface|effacer|devore)\b/.test(n)) {
@@ -5159,6 +5290,7 @@ function runAction(a) {
     return null;
   }
   if (a.type === 'clear') { entities.slice().forEach(dissolveEntity); return null; }
+  if (a.type === 'heal') { namedEntities(a.target).forEach(healEntity); return null; }
   if (a.type === 'ability') { namedEntities(a.target).forEach(e => setEntityAbility(e, a.ability, a.power)); return null; }
   if (a.type === 'behavior') { namedEntities(a.target).forEach(e => setEntitySpecial(e, a.behavior, a.speed)); return null; }
   if (a.type === 'modify') {
@@ -5317,6 +5449,7 @@ function applyPlan(plan, meta) {
   }
 
   if (plan.narration) showVoice(plan.narration);
+  saveScene();
 
   addJournalEntry({
     prompt: meta.prompt || '',
@@ -5583,6 +5716,94 @@ function updateHud(dt) {
   const c = $('#countLabel');
   if (c) c.textContent = entities.length + ' créature' + (entities.length > 1 ? 's' : '');
   renderModChips();
+}
+
+/* ============================================================
+   18c. OUTILS DIVINS : pause, photo, surprise, météo, soin
+   ============================================================ */
+const WEATHER_LABELS = { clear: 'Ciel clair', rain: 'Pluie', snow: 'Neige', storm: 'Orage', petals: 'Pétales', fog: 'Brume', leaves: 'Feuilles', fireflies: 'Lucioles', embers: 'Braises' };
+
+const SURPRISE_CMDS = [
+  'Fais tomber un énorme éclair', 'Appelle une tempête de vent', 'Inverse la gravité',
+  'Ralentis le temps', 'Fais tomber un météore', 'Ajoute un dragon de brume',
+  'Ajoute un château', 'Provoque un séisme', 'Fais une tornade', 'Fais pleuvoir des paillettes',
+  'Ajoute trois moutons', 'Ajoute un volcan', 'Ajoute une créature de brume volante',
+  'Fais un trou noir', 'Ajoute un robot géant', 'Ajoute Barack Obama',
+  'Mets de la neige', 'Ajoute un requin', 'Soigne tout', 'Ajoute une maison'
+];
+
+function setPaused(on) {
+  sim.paused = !!on;
+  const b = $('#toolPause');
+  if (b) {
+    b.classList.toggle('active', sim.paused);
+    const lbl = b.querySelector('.tool-label');
+    if (lbl) lbl.firstChild.textContent = sim.paused ? 'Reprendre le temps' : 'Temps figé';
+    const ic = b.querySelector('.em-tool');
+    if (ic) ic.textContent = sim.paused ? '▶' : '⏸';
+  }
+  toast(sim.paused ? 'Temps figé. Le monde retient son souffle.' : 'Le temps repart.', 'ok', 1800);
+}
+
+function takePhoto() {
+  try {
+    const d = new Date();
+    const p = n2 => String(n2).padStart(2, '0');
+    const stamp = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = 'ghibli-god-sandbox_' + stamp + '.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast('Photo enregistrée dans tes téléchargements.', 'ok', 2600);
+  } catch (err) {
+    console.warn('[Ghibli photo]', err);
+    toast('Photo impossible dans ce navigateur.', 'bad');
+  }
+}
+
+function nextWeather() {
+  const i = WEATHER_KINDS.indexOf(weather.kind);
+  const next = WEATHER_KINDS[(i + 1) % WEATHER_KINDS.length];
+  setWeather(next, next === 'clear' ? 1 : 1.15);
+  toast('Météo : ' + (WEATHER_LABELS[next] || next), 'ok', 1900);
+}
+
+function wireTools() {
+  const btn = $('#btnTools');
+  const pop = $('#toolsPop');
+  if (btn && pop) {
+    btn.addEventListener('click', ev => {
+      ev.stopPropagation();
+      pop.hidden = !pop.hidden;
+      const pp = $('#palettePop');
+      if (pp) pp.hidden = true;
+    });
+    ev_stop(pop);
+  }
+  document.addEventListener('click', ev => {
+    if (pop && !pop.hidden && !pop.contains(ev.target) && !(btn && btn.contains(ev.target))) pop.hidden = true;
+  });
+  $$('#toolsPop [data-tool]').forEach(b => b.addEventListener('click', () => {
+    const t = b.dataset.tool;
+    if (t === 'pause') { setPaused(!sim.paused); return; }
+    if (t === 'photo') takePhoto();
+    else if (t === 'surprise') runCommand(pick(SURPRISE_CMDS));
+    else if (t === 'weather') nextWeather();
+    else if (t === 'heal') { entities.forEach(healEntity); toast('Tout le monde respire mieux.', 'ok'); }
+    if (pop) pop.hidden = true;
+  }));
+
+  /* raccourcis clavier : Espace, P, R, / */
+  document.addEventListener('keydown', ev => {
+    const tag = ((ev.target && ev.target.tagName) || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (ev.code === 'Space' || ev.key === ' ') { ev.preventDefault(); setPaused(!sim.paused); }
+    else if (ev.key === 'p' || ev.key === 'P') takePhoto();
+    else if (ev.key === 'r' || ev.key === 'R') nextWeather();
+    else if (ev.key === '/') { ev.preventDefault(); const i = $('#cmdInput'); if (i) i.focus(); }
+  });
 }
 
 /* ============================================================
@@ -6001,10 +6222,12 @@ function clearScene() {
   particles.length = 0;
   bolts.length = 0;
   sim.gravityTimer = 0; sim.windTimer = 0; sim.timeTimer = 0;
-  sim.flash = 0; sim.shake = 0;
+  sim.flash = 0; sim.shake = 0; sim.hitstop = 0;
+  pointer.down = false; pointer.ent = null;
   setSky({ reset: true });
   setWeather('clear', 1);
   spawnAmbience();
+  saveScene();
   toast('La scène est balayée. Deux habitants reviennent.', 'ok');
 }
 
@@ -6079,6 +6302,7 @@ function wireUI() {
     }
   });
 
+  wireTools();
   wireKeyUI();
   wireUpdateBar();
 }
@@ -6094,7 +6318,7 @@ function ev_stop(el) {
 function drawWorldScene(t) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const sh = sim.shake;
-  if (sh > 0.15) ctx.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
+  if (sh > 0.15 && !sim.paused) ctx.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
 
   skyGradient(ctx);
   drawStars(ctx, t);
@@ -6117,7 +6341,6 @@ function drawWorldScene(t) {
   for (const e of sorted) drawEntityShadow(ctx, e);
   drawFragments(ctx);
   for (const e of sorted) drawEntity(ctx, e);
-  for (const e of sorted) drawHpBar(ctx, e);
 
   drawBolts(ctx);
   drawMeteors(ctx);
@@ -6136,6 +6359,8 @@ function drawWorldScene(t) {
 
   for (const e of sorted) drawSpawnRing(ctx, e);
   drawSpeechBubbles(ctx, sorted);
+  for (const e of sorted) drawHpBar(ctx, e);
+  drawFloaters(ctx);
 
   drawVignette(ctx);
   if (sim.flash > 0.01) {
@@ -6150,13 +6375,19 @@ function loop(now) {
   lastFrame = now;
   clock.dt = raw;
   updatePalette(raw);
-  const dt = raw * timeNow();
-  sim.t += dt;
-  updateEntities(dt);
-  updateEffects(dt);
-  updateAbilities(dt);
-  updateFragments(dt);
-  flushDeaths();
+  /* pause divine et micro-freeze sur les gros impacts */
+  let sdt = raw;
+  if (sim.hitstop > 0) { sim.hitstop = Math.max(0, sim.hitstop - raw); sdt = 0; }
+  const dt = sdt * timeNow();
+  if (!sim.paused) {
+    sim.t += dt;
+    updateEntities(dt);
+    updateEffects(dt);
+    updateAbilities(dt);
+    updateFragments(dt);
+    updateFloaters(dt);
+    flushDeaths();
+  }
   drawWorldScene(sim.t);
   updateHud(raw);
   requestAnimationFrame(loop);
@@ -6175,7 +6406,8 @@ function boot() {
   setPalette('meadow', true);
   loadJournal();
   renderJournal();
-  spawnAmbience();
+  const memory = restoreScene();
+  if (!memory) spawnAmbience();
   wireUI();
   refreshKeyUI();
 
@@ -6189,7 +6421,7 @@ function boot() {
 
   /* clin d'œil de bienvenue */
   setTimeout(() => {
-    toast('Bienvenue, démiurge. Le monde tourne déjà.', 'ok', 3600);
+    toast(memory ? 'Ton dernier monde est revenu.' : 'Bienvenue, démiurge. Le monde tourne déjà.', 'ok', 3600);
   }, 600);
 }
 
